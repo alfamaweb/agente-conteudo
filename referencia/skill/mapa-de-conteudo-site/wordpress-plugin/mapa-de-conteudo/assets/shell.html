@@ -1,0 +1,21 @@
+<div class="wrap">
+<header class="top">
+  <h1>Mapa de Conteúdo <span>{{SITE_NOME}}</span></h1>
+  <p>Aqui está tudo o que o site {{SITE_NOME}} precisa receber, página por página. À esquerda você vê a parte do site; à direita, o que enviar e os campos para <strong>preencher aqui mesmo</strong>: textos com limite de caracteres, links, imagens e ícones com tamanho e formato. No fim, baixe o pacote e envie para a equipe.</p>
+</header>
+<section class="bar" aria-label="Progresso e envio">
+  <div class="meter"><div><b id="pc">0%</b> preenchido · <span id="pt">0 de 0 campos</span> · <span id="pw">0 pendências</span></div><div class="track"><i id="pbar"></i></div></div>
+  <div class="acts">
+    <button class="btn primary" type="button" id="bZip">Baixar pacote (ZIP)</button>
+    <button class="btn" type="button" id="bCsv">Baixar planilha (CSV)</button>
+    <button class="btn" type="button" id="bCopy">Copiar respostas</button>
+    <button class="btn" type="button" id="bLoad">Carregar respostas</button>
+    <input type="file" id="fLoad" accept=".json,application/json" hidden>
+  </div>
+</section>
+<p class="sendnote" id="sendnote"></p>
+<p class="toast" id="toast" role="status"></p>
+<nav class="tabs" aria-label="Páginas"><div class="scroll" id="tabs" role="tablist"></div></nav>
+<main id="main"></main>
+<footer style="padding:18px 0 40px;color:var(--muted);font-size:13.5px">Os tamanhos de imagem estão em pixels, já no dobro do tamanho exibido, para a imagem ficar nítida. Os textos ficam salvos neste navegador enquanto você preenche. As imagens também, mas baixe o pacote antes de limpar os dados do navegador.</footer>
+</div>

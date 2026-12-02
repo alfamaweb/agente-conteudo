@@ -1,0 +1,22 @@
+<title>Mapa de Conteúdo {{SITE_NOME}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+{{APP_CSS}}
+</style>
+{{SHELL}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* Este arquivo é montado por scripts/build.ps1 a partir de assets/*.  Não edite à mão: edite as peças. */
+const SLUG="{{SITE_SLUG}}";
+const SITE="{{SITE_NOME}}";
+const IMG = {{IMG_MAP}};
+{{DSL_JS}}
+{{CONFIG_JS}}
+{{PAGES_JS}}
+/* Configuração por cliente (config.json): equipe, e-mail, whatsapp, prazo, cor, assunto, boasVindas */
+const CFG=Object.assign({equipe:"a equipe que enviou este mapa",email:"",whatsapp:"",prazo:"",cor:"",assunto:"",boasVindas:""},(typeof CONFIG!=="undefined"?CONFIG:{}));
+{{ADAPTER_JS}}
+{{APP_JS}}
+startApp();
+</script>

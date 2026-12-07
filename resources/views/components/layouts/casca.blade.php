@@ -52,6 +52,10 @@
                     <span class="flex size-6 items-center justify-center"><x-icone nome="nav-config" /></span>
                     Uso da IA
                 </a>
+                <a href="/configuracoes" @if ($caminho === '/configuracoes') aria-current="page" @endif class="-mt-4 flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $caminho === '/configuracoes' ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
+                    <span class="flex size-6 items-center justify-center"><x-icone nome="nav-config" /></span>
+                    Configurações da IA
+                </a>
             @endif
             @if ($menu)
             <div class="flex flex-col gap-4">

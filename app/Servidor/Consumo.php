@@ -67,13 +67,13 @@ final class Consumo
         if (self::chaveDoCliente()) {
             return null;
         }
-        $orcamento = (int) config('agente.orcamento.tokens_mes');
+        $orcamento = ConfigIA::orcamento()['tokens_mes'];
         if ($orcamento > 0 && self::tokensDoMes() >= $orcamento) {
-            return 'O orçamento de tokens da IA deste mês acabou. Aumente ORCAMENTO_TOKENS_MES no .env ou espere o próximo mês.';
+            return 'O orçamento de tokens da IA deste mês acabou. Aumente o orçamento em Configurações da IA ou espere o próximo mês.';
         }
-        $pedidos = (int) config('agente.orcamento.pedidos_dia');
+        $pedidos = ConfigIA::orcamento()['pedidos_dia'];
         if ($pedidos > 0 && self::pedidosDeHoje() >= $pedidos) {
-            return 'O limite de pedidos à IA de hoje acabou. Tente de novo amanhã ou aumente LIMITE_PEDIDOS_DIA no .env.';
+            return 'O limite de pedidos à IA de hoje acabou. Tente de novo amanhã ou aumente o limite em Configurações da IA.';
         }
 
         return null;
@@ -87,8 +87,7 @@ final class Consumo
         $soma = fn ($q) => $q->selectRaw('COUNT(*) AS pedidos, COALESCE(SUM(entrada), 0) AS entrada, COALESCE(SUM(saida), 0) AS saida, COALESCE(SUM(custo_usd), 0) AS custo');
         $total = $soma(clone $doMes)->first();
         $tokens = (int) $total->entrada + (int) $total->saida;
-        $orcamento = (int) config('agente.orcamento.tokens_mes');
-        $limiteDia = (int) config('agente.orcamento.pedidos_dia');
+        ['tokens_mes' => $orcamento, 'pedidos_dia' => $limiteDia] = ConfigIA::orcamento();
         $hoje = self::pedidosDeHoje();
 
         return [

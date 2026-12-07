@@ -37,7 +37,11 @@ php artisan queue:work --timeout=3600   # escreve os textos em segundo plano
 
 Sem o `queue:work` rodando, a geração não começa e a tela avisa depois de alguns segundos.
 
-## Provedor de IA (`.env`)
+## Provedor de IA
+
+O jeito normal é pela tela **Configurações da IA** (menu da equipe): qualquer pessoa da equipe escolhe o provedor (Gemini, Claude ou outro compatível com OpenAI), o modelo e a chave, e define o orçamento de tokens por mês e o limite de pedidos por dia. Antes de salvar, o Agente faz um pedido curto à IA; se a chave ou o modelo não funcionarem, nada muda. A chave fica criptografada no banco (tabela `configuracoes`), a tela mostra só o final dela e cada troca fica registrada com quem fez.
+
+O que está salvo na tela vale mais que o `.env`. Enquanto a tela estiver vazia, vale o `.env`:
 
 | `LLM_PROVIDER` | Uso |
 |---|---|
@@ -46,6 +50,8 @@ Sem o `queue:work` rodando, a geração não começa e a tela avisa depois de al
 | `anthropic` | Claude. Só roda com `LIBERAR_GASTO=1`, porque gera custo. |
 
 Preços por modelo (para o relatório de custo) ficam em `config/agente/precos.json`.
+
+**A `APP_KEY` precisa estar no backup.** É com ela que as chaves da IA são criptografadas; se ela mudar ou se perder, as chaves salvas param de funcionar e precisam ser coladas de novo na tela.
 
 ### Chave da IA por cliente
 
@@ -79,6 +85,7 @@ Para criar as credenciais, no Google Cloud Console da conta da Alfama:
 | `imagens` | imagens enviadas pelo agente |
 | `versoes_campo` | quantas versões novas o cliente pediu em cada campo |
 | `consumo_ia` | cada chamada à IA: cliente, quem pediu, chave usada, tokens e custo |
+| `configuracoes` e `configuracoes_registro` | provedor, modelo, chave e orçamento da IA definidos na tela, e quem mudou o quê |
 
 ## Código
 
@@ -136,7 +143,7 @@ Em hospedagem compartilhada sem Supervisor, agende no cron:
 
 ### Backup
 
-Faça backup diário do banco (`mysqldump agente_conteudo`) e da pasta `storage/app/projetos` (mapas, capturas e imagens enviadas). Os dois juntos restauram tudo.
+Faça backup diário do banco (`mysqldump agente_conteudo`) e da pasta `storage/app/projetos` (mapas, capturas e imagens enviadas), e guarde a `APP_KEY` do `.env` num lugar seguro. Os três juntos restauram tudo.
 
 ### Segurança
 

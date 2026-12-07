@@ -23,7 +23,7 @@
             </span>
         </div>
     @else
-        <span class="text-legenda text-texto-apoio">Sem orçamento definido. Para ter um limite mensal, coloque ORCAMENTO_TOKENS_MES no .env.</span>
+        <span class="text-legenda text-texto-apoio">Sem orçamento definido. Para ter um limite mensal, defina em <a href="/configuracoes" class="underline">Configurações da IA</a>.</span>
     @endif
     <div class="flex flex-col gap-1 border-t border-borda pt-3 text-legenda text-texto-2">
         <span>Hoje: {{ $n($c['pedidosHoje']) }} {{ $c['pedidosHoje'] === 1 ? 'pedido' : 'pedidos' }}@if ($c['limiteDia']) · restam {{ $n($c['restanteHoje']) }} de {{ $n($c['limiteDia']) }}@endif</span>

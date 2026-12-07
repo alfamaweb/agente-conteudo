@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ConfiguracoesController;
 use App\Http\Controllers\EntrarController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\ProjetoController as P;
@@ -18,6 +19,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [InicioController::class, 'index']);
     Route::post('/projetos', [InicioController::class, 'criar']);
     Route::get('/uso', [InicioController::class, 'uso']);
+    Route::get('/configuracoes', [ConfiguracoesController::class, 'index']);
+    Route::post('/configuracoes', [ConfiguracoesController::class, 'salvar']);
+    Route::post('/configuracoes/testar', [ConfiguracoesController::class, 'testar'])->middleware('throttle:10,1');
+    Route::post('/configuracoes/chave/remover', [ConfiguracoesController::class, 'removerChave']);
 });
 
 Route::get('/c/{slug}/entrar', [P::class, 'entrar']);

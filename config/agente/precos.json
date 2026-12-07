@@ -1,0 +1,8 @@
+{
+  "conferido": false,
+  "modeloReferencia": "claude-opus-5-5",
+  "modelos": {
+    "claude-opus-5-5": { "entrada": 4, "saida": 20, "cacheLeitura": 0.2, "cacheEscrita": 5 },
+    "claude-sonnet-5-5": { "entrada": 2, "saida": 10, "cacheLeitura": 0.2, "cacheEscrita": 2.5 }
+  }
+}

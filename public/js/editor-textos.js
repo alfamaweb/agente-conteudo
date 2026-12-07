@@ -1,0 +1,283 @@
+const FONTES = {
+    'Loos Compressed': '"Loos Compressed", "Previa Condensada", "Arial Narrow", sans-serif',
+    Roboto: '"Previa Roboto", Roboto, Arial, sans-serif',
+    Inter: 'Inter, "Previa Roboto", Arial, sans-serif',
+    Montserrat: 'Montserrat, "Previa Roboto", Arial, sans-serif',
+};
+
+const claro = cor => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(cor ?? '');
+    if (!m) return false;
+    const n = parseInt(m[1], 16);
+    return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150;
+};
+
+const tamanhoPx = t => {
+    const m = /(\d+)\s*[×x]\s*(\d+)/.exec(t ?? '');
+    return m ? { w: Number(m[1]), h: Number(m[2]) } : null;
+};
+
+const carregar = src => new Promise((ok, erro) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = erro;
+    i.src = src;
+});
+
+/**
+ * Acha no print do layout onde ficam as fotos de uma seção (o mapa só traz a posição dos textos).
+ * Divide a seção em blocos de 8 px, separa o que é fundo liso do que é foto e procura áreas do tamanho pedido para a imagem.
+ * O tamanho pedido no mapa é o dobro do tamanho na tela. Devolve os espaços na ordem de leitura.
+ */
+function espacosDeFoto(img, W, secao, largura, altura, quantos) {
+    const B = 8, k = img.naturalWidth / W;
+    const cw = img.naturalWidth, ch = Math.floor(secao.h * k);
+    const tela = document.createElement('canvas');
+    tela.width = cw; tela.height = ch;
+    const ctx = tela.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, Math.floor(secao.y * k), cw, ch, 0, 0, cw, ch);
+    const px = ctx.getImageData(0, 0, cw, ch).data;
+    const bw = Math.floor(cw / B), bh = Math.floor(ch / B);
+    const media = new Float32Array(bw * bh * 3), desvio = new Float32Array(bw * bh), contagem = new Map();
+    for (let r = 0; r < bh; r++) {
+        for (let c = 0; c < bw; c++) {
+            let s = [0, 0, 0], q = [0, 0, 0];
+            for (let y = 0; y < B; y++) {
+                for (let x = 0; x < B; x++) {
+                    const i = ((r * B + y) * cw + c * B + x) * 4;
+                    for (let t = 0; t < 3; t++) { s[t] += px[i + t]; q[t] += px[i + t] * px[i + t]; }
+                }
+            }
+            const b = r * bw + c, n = B * B;
+            let d = 0;
+            for (let t = 0; t < 3; t++) { media[b * 3 + t] = s[t] / n; d += Math.sqrt(Math.max(0, q[t] / n - (s[t] / n) ** 2)); }
+            desvio[b] = d / 3;
+            const chave = media.slice(b * 3, b * 3 + 3).map(v => Math.floor(v / 8)).join(',');
+            contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
+        }
+    }
+    const chaveFundo = [...contagem].sort((a, b) => b[1] - a[1])[0][0];
+    const fundo = [0, 0, 0];
+    let nf = 0;
+    for (let b = 0; b < bw * bh; b++) {
+        if (media.slice(b * 3, b * 3 + 3).map(v => Math.floor(v / 8)).join(',') === chaveFundo) { for (let t = 0; t < 3; t++) fundo[t] += media[b * 3 + t]; nf++; }
+    }
+    for (let t = 0; t < 3; t++) fundo[t] /= nf;
+    const textura = desvio.map(d => (d > 12 ? 1 : 0));
+    const ocupado = desvio.map((d, b) => (d > 12 || Math.abs(media[b * 3] - fundo[0]) + Math.abs(media[b * 3 + 1] - fundo[1]) + Math.abs(media[b * 3 + 2] - fundo[2]) > 30 ? 1 : 0));
+
+    const visto = new Uint8Array(bw * bh), grupos = [];
+    for (let b0 = 0; b0 < bw * bh; b0++) {
+        if (!ocupado[b0] || visto[b0]) continue;
+        const fila = [b0];
+        visto[b0] = 1;
+        let r0 = bh, r1 = 0, c0 = bw, c1 = 0;
+        while (fila.length) {
+            const b = fila.pop(), r = Math.floor(b / bw), c = b % bw;
+            r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c);
+            for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const rr = r + dr, cc = c + dc, v = rr * bw + cc;
+                if (rr >= 0 && rr < bh && cc >= 0 && cc < bw && ocupado[v] && !visto[v]) { visto[v] = 1; fila.push(v); }
+            }
+        }
+        grupos.push({ r0, c0, r1: r1 + 1, c1: c1 + 1 });
+    }
+
+    const bs = B / k, sw = largura / 2, sh = altura / 2, saida = [];
+    grupos.filter(g => (g.c1 - g.c0) * bs >= sw * 0.7 && (g.r1 - g.r0) * bs >= sh * 0.7)
+        .sort((a, b) => a.r0 - b.r0 || a.c0 - b.c0)
+        .forEach(g => {
+            const x0 = g.c0 * bs, y0 = secao.y + g.r0 * bs, wg = (g.c1 - g.c0) * bs, hg = (g.r1 - g.r0) * bs;
+            if (saida.length >= quantos) return;
+            if (quantos === 1 && (wg > sw * 1.15 || hg > sh * 1.15)) {
+                const rw = Math.max(1, Math.round(sw / bs)), rh = Math.max(1, Math.round(sh / bs));
+                let melhor = -1, pos = null;
+                for (let r = g.r0; r + rh <= g.r1; r++) {
+                    for (let c = g.c0; c + rw <= g.c1; c++) {
+                        let soma = 0;
+                        for (let y = r; y < r + rh; y += 2) for (let x = c; x < c + rw; x += 2) soma += textura[y * bw + x];
+                        if (soma > melhor) { melhor = soma; pos = { x: x0 + (c - g.c0) * bs, y: y0 + (r - g.r0) * bs }; }
+                    }
+                }
+                if (pos) saida.push({ x: pos.x, y: pos.y, w: sw, h: sh });
+                return;
+            }
+            const colunas = Math.max(1, Math.round(wg / sw)), linhas = hg >= sh * 1.6 ? Math.max(1, Math.round(hg / sh)) : 1;
+            const passo = colunas > 1 ? wg / colunas : Math.min(sw, wg);
+            for (let l = 0; l < linhas; l++) {
+                for (let c = 0; c < colunas && saida.length < quantos; c++) saida.push({ x: x0 + c * passo, y: y0 + l * sh, w: passo, h: Math.min(sh, hg) });
+            }
+        });
+
+    return saida;
+}
+
+/**
+ * Editor de uma parte (seção) da página na tela de textos.
+ * d: { rota, campos[], foco, pagina {W, img}, secao {id, y, h}, proxima }
+ */
+export function editorTextos(d) {
+    return {
+        rota: d.rota,
+        campos: d.campos,
+        pagina: d.pagina,
+        secao: d.secao,
+        proxima: d.proxima,
+        foco: d.foco,
+        rascunho: Object.fromEntries(d.campos.map(c => [c.ikey, { texto: c.texto ?? '', destino: c.destino ?? '' }])),
+        mostrar: true,
+        lupa: false,
+        largura: 1000,
+        mostrarNaLupa: true,
+        pendente: false,
+        ajustando: null,
+        salvando: null,
+        erro: null,
+        erros: {},
+        avisosImagem: {},
+        arrastando: null,
+        pagImg: {},
+        LARGURA: 252,
+
+        async init() {
+            const alvo = this.campos.filter(c => ['I', 'C'].includes(c.k) && !c.pos && !/fundo/i.test(c.nome) && tamanhoPx(c.tamanho?.computador));
+            if (!alvo.length || !this.pagina.img || this.secao.y == null || !this.secao.h) return;
+            try {
+                const img = await carregar(this.pagina.img);
+                for (const fkey of [...new Set(alvo.map(c => c.fkey))]) {
+                    const itens = alvo.filter(c => c.fkey === fkey).sort((a, b) => a.item - b.item);
+                    const t = tamanhoPx(itens[0].tamanho.computador);
+                    espacosDeFoto(img, this.pagina.W, this.secao, t.w, t.h, itens.length).forEach((pos, i) => { itens[i].pos = pos; });
+                }
+            } catch {}
+        },
+        campo(ikey) { return this.campos.find(c => c.ikey === ikey); },
+        mudou(ikey) {
+            const c = this.campo(ikey);
+            const r = this.rascunho[ikey];
+            return r.texto !== (c.texto ?? '') || r.destino !== (c.destino ?? '');
+        },
+        temRascunho() { return this.campos.some(c => c.editavel && this.mudou(c.ikey)); },
+        n(ikey) { return this.rascunho[ikey].texto.trim().length; },
+        cabe(ikey) {
+            const c = this.campo(ikey);
+            return c.min == null || c.max == null || (this.n(ikey) >= c.min && this.n(ikey) <= c.max);
+        },
+        contador(ikey) {
+            const c = this.campo(ikey);
+            const n = this.n(ikey);
+            if (this.cabe(ikey)) return { ok: true, rotulo: 'Cabe no layout', apoio: `${n} de ${c.max} letras` };
+            return { ok: false, rotulo: n > c.max ? 'Passou do limite' : 'Muito curto', apoio: `${n} de ${n > c.max ? c.max : `${c.min} a ${c.max}`} letras` };
+        },
+
+        async chamar(acao, dados, depois) {
+            this.pendente = true;
+            this.erro = null;
+            const r = await window.enviar(`${this.rota}/${acao}`, dados);
+            this.pendente = false;
+            if (r.erro) { this.erro = r.erro; return false; }
+            if (depois) await depois(); else await window.atualizarTela();
+            return true;
+        },
+        async salvar(ikey) {
+            const c = this.campo(ikey);
+            this.salvando = ikey;
+            this.erros[ikey] = null;
+            const r = await window.enviar(`${this.rota}/editar`, { ikey, texto: this.rascunho[ikey].texto, ...(c.k === 'B' ? { destino: this.rascunho[ikey].destino } : {}) });
+            this.salvando = null;
+            if (r.erro) this.erros[ikey] = r.erro; else await window.atualizarTela();
+        },
+        async ajustar(pedido, ikey) {
+            this.foco = ikey;
+            this.ajustando = ikey;
+            this.erros[ikey] = null;
+            this.pendente = true;
+            const r = await window.enviar(`${this.rota}/ajustar`, { ikey, pedido });
+            this.pendente = false;
+            this.ajustando = null;
+            if (r.erro) this.erros[ikey] = r.erro; else await window.atualizarTela();
+        },
+        liberarVersoes(ikey) { return this.chamar('versoes/liberar', { ikey }); },
+        async desfazerTudo() {
+            for (const c of this.campos.filter(c => c.editado)) {
+                const ok = await this.chamar('desfazer', { ikey: c.ikey }, () => {});
+                if (!ok) return;
+            }
+            await window.atualizarTela();
+        },
+        aprovar(sim) {
+            return this.chamar('aprovar', { secao: this.secao.id, aprovar: sim }, () =>
+                sim && this.proxima ? window.atualizarTela(this.proxima, true) : window.atualizarTela());
+        },
+
+        async enviarImagem(ikey, versao, arquivo) {
+            if (!arquivo) return;
+            const f = new FormData();
+            f.set('arquivo', arquivo);
+            f.set('ikey', ikey);
+            f.set('versao', versao);
+            this.salvando = `${ikey}:${versao}`;
+            this.erros[`${ikey}:${versao}`] = null;
+            const r = await window.enviar(`${this.rota}/imagem`, f);
+            this.salvando = null;
+            if (r.erro) this.erros[`${ikey}:${versao}`] = r.erro; else await window.atualizarTela();
+        },
+        async removerImagem(ikey, versao) {
+            const r = await window.enviar(`${this.rota}/imagem/remover`, { ikey, versao });
+            if (r.erro) this.erros[`${ikey}:${versao}`] = r.erro; else await window.atualizarTela();
+        },
+        conferirImagem(ikey, versao, img, recomendado, nome) {
+            const alvo = tamanhoPx(recomendado);
+            const k = `${ikey}:${versao}`;
+            if (!alvo || !img.naturalWidth || /svg/i.test(nome ?? '')) { this.avisosImagem[k] = null; return; }
+            this.avisosImagem[k] = img.naturalWidth < alvo.w * 0.9 || img.naturalHeight < alvo.h * 0.9
+                ? `A imagem tem ${img.naturalWidth} × ${img.naturalHeight} px, menor que o recomendado. Pode ficar sem nitidez.` : null;
+        },
+
+        noLayout() {
+            return this.campos.filter(c => c.pos && (this.rascunho[c.ikey]?.texto ?? c.texto ?? '').trim())
+                .map(c => ({ ikey: c.ikey, pos: c.pos, texto: this.rascunho[c.ikey]?.texto ?? c.texto ?? '' }));
+        },
+        imagensNoLayout() {
+            return this.campos.filter(c => c.pos && c.imagens?.desktop).map(c => ({ ikey: c.ikey, pos: c.pos, url: c.imagens.desktop.url }));
+        },
+        estiloCaixa(p, escala, y0) {
+            return { left: `${p.x * escala}px`, top: `${(p.y - y0) * escala}px`, width: `${p.w * escala}px`, height: `${p.h * escala}px` };
+        },
+        estiloTexto(item, escala, y0) {
+            const p = item.pos;
+            return {
+                left: `${p.x * escala - 3}px`, top: `${(p.y - y0) * escala - 2}px`, width: `${p.w * escala + 6}px`, minHeight: `${p.h * escala + 4}px`,
+                padding: '2px 3px', borderRadius: '3px',
+                background: claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)',
+                backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+                color: p.cor ?? '#212529', fontSize: `${Math.max((p.fs ?? 16) * escala, 4)}px`, fontWeight: p.peso ?? 400,
+                fontFamily: FONTES[p.fonte ?? ''] ?? 'inherit',
+                lineHeight: 1.12, textAlign: p.alinhar ?? 'left', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+            };
+        },
+        get escala() { return this.LARGURA / this.pagina.W; },
+        get fundoEnviado() {
+            if (!this.mostrar) return null;
+            const c = this.campos.find(c => c.k === 'I' && !c.pos && /fundo/i.test(c.nome) && c.imagens?.desktop);
+            return c ? c.imagens.desktop.url : null;
+        },
+        get estiloRecorte() {
+            const e = this.escala;
+            const fundo = this.fundoEnviado;
+            return {
+                height: `${Math.min(this.secao.h * e, 320)}px`,
+                backgroundImage: fundo ? `linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)), url(${fundo})` : `url(${this.pagina.img})`,
+                backgroundRepeat: 'no-repeat',
+                backgroundSize: fundo ? 'cover' : `${this.LARGURA}px auto`,
+                backgroundPosition: fundo ? 'center' : `0 -${this.secao.y * e}px`,
+            };
+        },
+        get k() { return this.largura / this.pagina.W; },
+        abrirLupa() {
+            this.mostrarNaLupa = this.mostrar;
+            this.lupa = true;
+            this.$nextTick(() => { const el = document.getElementById('rolagem-lupa'); if (el) el.scrollTop = Math.max(0, this.secao.y * this.k - 40); });
+        },
+    };
+}

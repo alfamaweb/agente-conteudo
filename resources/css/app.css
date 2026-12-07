@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../../public/js/*.js';
+
+@font-face { font-family: "Geist"; src: url("/fontes/Geist-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fontes/Geist-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Previa Condensada"; src: url("/fontes/oswald-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Previa Roboto"; src: url("/fontes/roboto-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Previa Roboto"; src: url("/fontes/roboto-500.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Previa Roboto"; src: url("/fontes/roboto-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-subtle: #f8f9fa;
+  --color-muted: #e9ecef;
+  --color-borda: #e9ecef;
+  --color-borda-campo: #868e96;
+
+  --color-texto: #212529;
+  --color-texto-corpo: #343a40;
+  --color-texto-2: #555e66;
+  --color-texto-apoio: #6b737b;
+
+  --color-primaria: #0057fc;
+  --color-primaria-escura: #0043d8;
+  --color-primaria-suave: #eaf2ff;
+  --color-roxo: #6f42c1;
+  --color-roxo-suave: #f2ecfb;
+  --color-alfama: #f97415;
+
+  --color-sucesso: #27801b;
+  --color-sucesso-suave: #eafbd4;
+  --color-atencao: #c2410c;
+  --color-atencao-suave: #fff0d1;
+  --color-erro: #d0182a;
+  --color-erro-suave: #ffe0d2;
+
+  --color-lateral: #212529;
+  --color-lateral-ativo: #343a40;
+  --color-lateral-rotulo: #8c959f;
+  --color-lateral-apoio: #adb5bd;
+
+  --radius-ctl: 8px;
+  --radius-card: 8px;
+  --radius-etiqueta: 6px;
+
+  --text-h1: 32px;
+  --text-h1--line-height: 40px;
+  --text-h1--letter-spacing: -0.16px;
+  --text-h2: 24px;
+  --text-h2--line-height: 32px;
+  --text-h2--letter-spacing: -0.12px;
+  --text-botao: 16px;
+  --text-botao--line-height: 24px;
+  --text-h3: 20px;
+  --text-h3--line-height: 26px;
+  --text-h4: 18px;
+  --text-h4--line-height: 24px;
+  --text-h5: 16px;
+  --text-h5--line-height: 22px;
+  --text-grande: 15px;
+  --text-grande--line-height: 22px;
+  --text-corpo: 14px;
+  --text-corpo--line-height: 20px;
+  --text-pequeno: 13px;
+  --text-pequeno--line-height: 18px;
+  --text-legenda: 12px;
+  --text-legenda--line-height: 16px;
+  --text-sobrelinha: 11px;
+  --text-sobrelinha--line-height: 16px;
+}
+
+html, body { background: var(--color-canvas); color: var(--color-texto); }
+body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; }
+:focus-visible { outline: 2px solid var(--color-primaria); outline-offset: 2px; }
+[x-cloak] { display: none !important; }
+
+@keyframes carregando-barra { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.carregando-barra { animation: carregando-barra 1.1s ease-in-out infinite; }

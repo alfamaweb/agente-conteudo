@@ -7,7 +7,7 @@ final class Espera
 {
     public const SOBRECARGA = [500, 502, 503, 504, 529];
 
-    public const MSG_SOBRECARGA = 'A IA está sobrecarregada agora. Espere alguns minutos e tente de novo.';
+    public const MSG_SOBRECARGA = 'O Agente está com muita demanda agora. Espere alguns minutos e tente de novo.';
 
     /** @param callable(int):void|null $dormir recebe milissegundos */
     public static function em429(callable $fn, ?callable $dormir = null, int $maxEsperas = 8, int $baseMs = 2000, int $tetoMs = 120000, int $maxSobrecarga = 3): mixed

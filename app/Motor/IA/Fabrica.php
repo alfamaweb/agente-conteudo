@@ -29,9 +29,12 @@ final class Fabrica
     public static function aviso(): array
     {
         return match (self::provedorAtivo()) {
-            'demo' => ['texto' => 'Modo demonstração: conteúdo de exemplo, sem IA', 'tom' => 'verde'],
-            'anthropic' => ['texto' => self::bloqueio() ? 'Claude bloqueada' : 'Claude: gera custo', 'tom' => 'vermelho'],
-            default => self::bloqueio() ? ['texto' => 'IA pausada: limite atingido', 'tom' => 'vermelho'] : ['texto' => 'IA conectada', 'tom' => 'verde'],
+            'demo' => ['texto' => 'Agente em demonstração, sem IA', 'tom' => 'verde'],
+            default => match (true) {
+                (bool) self::bloqueio() => ['texto' => 'Agente pausado: limite atingido', 'tom' => 'vermelho'],
+                ConfigIA::planoDeTeste() => ['texto' => 'Agente conectado (plano de teste)', 'tom' => 'laranja'],
+                default => ['texto' => 'Agente conectado', 'tom' => 'verde'],
+            },
         };
     }
 

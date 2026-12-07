@@ -83,6 +83,14 @@ final class ConfigIA
         return $c;
     }
 
+    /** Gemini sem faturamento ligado: o Google pode usar o que é enviado. Vale até alguém marcar "plano pago" na tela. */
+    public static function planoDeTeste(): bool
+    {
+        $c = self::ia();
+
+        return $c['provedor'] === 'openai-compat' && self::opcaoDe('openai-compat', $c['base_url']) === 'gemini' && (self::salvas()['plano_pago'] ?? '0') !== '1';
+    }
+
     /** @return array{tokens_mes: int, pedidos_dia: int} */
     public static function orcamento(): array
     {
@@ -109,6 +117,7 @@ final class ConfigIA
             'modelo' => $c['provedor'] === 'anthropic' ? $c['anthropic_modelo'] : $c['modelo'],
             'final_chave' => $chave ? '…'.substr($chave, -4) : null,
             'chave_ilegivel' => isset($s['chave_ilegivel']),
+            'plano_pago' => ($s['plano_pago'] ?? '0') === '1',
             'orcamento' => self::orcamento(),
             'registro' => DB::table('configuracoes_registro')->orderByDesc('id')->limit(10)->get()->all(),
         ];
@@ -135,7 +144,7 @@ final class ConfigIA
         $ia = Fabrica::montar(self::ia($valores), null);
         $r = $ia->gerarJSON(new Pedido('teste', 'Responda só em JSON.', 'Responda com ok igual a true.', Esquema::obj(['ok' => Esquema::bool()])));
         if (($r['dados']['ok'] ?? null) !== true) {
-            throw new \DomainException('A IA respondeu, mas não do jeito esperado. Confira o modelo.');
+            throw new \DomainException('O Agente se conectou, mas a resposta veio diferente do esperado. Confira o modelo.');
         }
     }
 
@@ -171,6 +180,9 @@ final class ConfigIA
         if (($antes['chave'] ?? null) !== $valores['chave'] && $valores['chave']) {
             $mudancas[] = 'Chave trocada (termina em …'.substr($valores['chave'], -4).')';
         }
+        if (array_key_exists('plano_pago', $novo) && (bool) $novo['plano_pago'] !== $atual['plano_pago']) {
+            $mudancas[] = $novo['plano_pago'] ? 'Marcado como plano pago' : 'Marcado como plano gratuito (teste)';
+        }
         foreach (['tokens_mes' => 'Orçamento de tokens por mês', 'pedidos_dia' => 'Limite de pedidos por dia'] as $k => $rotulo) {
             if (array_key_exists($k, $novo) && (int) $novo[$k] !== $atual['orcamento'][$k]) {
                 $mudancas[] = "{$rotulo}: ".((int) $novo[$k] ?: 'sem limite');
@@ -184,6 +196,9 @@ final class ConfigIA
                 if (array_key_exists($k, $novo)) {
                     $gravar[$k] = (string) max(0, (int) $novo[$k]);
                 }
+            }
+            if (array_key_exists('plano_pago', $novo)) {
+                $gravar['plano_pago'] = $novo['plano_pago'] ? '1' : '0';
             }
             foreach ($gravar as $nome => $valor) {
                 DB::table('configuracoes')->updateOrInsert(['nome' => $nome], ['valor' => $valor, 'alterado_por' => $por, 'updated_at' => now(), 'created_at' => now()]);

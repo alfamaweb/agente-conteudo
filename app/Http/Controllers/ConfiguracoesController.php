@@ -37,7 +37,7 @@ class ConfiguracoesController
             $chave = trim((string) $r->input('chave'));
             ConfigIA::testar($v + ['chave' => $chave !== '' ? $chave : (ConfigIA::salvas()['chave'] ?? null)]);
 
-            return ['mensagem' => 'A IA respondeu. Pode salvar.'];
+            return ['mensagem' => 'Agente conectado. Pode salvar.'];
         });
     }
 
@@ -47,6 +47,7 @@ class ConfiguracoesController
             $novo = $this->valores($r) + [
                 'tokens_mes' => (int) $r->input('tokens_mes', 0),
                 'pedidos_dia' => (int) $r->input('pedidos_dia', 0),
+                'plano_pago' => $r->boolean('plano_pago'),
             ];
             $mudancas = ConfigIA::salvar($novo, $r->input('chave'), $r->user()?->email);
 

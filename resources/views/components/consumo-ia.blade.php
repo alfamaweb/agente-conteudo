@@ -19,7 +19,7 @@
             <div class="h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full {{ $tom }}" style="width: {{ $usado }}%"></div></div>
             <span class="text-legenda {{ $c['restante'] ? 'text-texto-2' : 'text-erro' }}">
                 @if ($c['restante']) Restam <b class="font-medium text-texto">{{ $n($c['restante']) }}</b> de {{ $n($c['orcamento']) }} tokens ({{ 100 - $usado }}%)
-                @else O orçamento do mês acabou. A IA fica pausada até o próximo mês. @endif
+                @else O orçamento do mês acabou. O Agente fica pausado até o próximo mês. @endif
             </span>
         </div>
     @else

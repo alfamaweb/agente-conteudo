@@ -4,7 +4,7 @@
     $mesAtual = $c['mes']->format('Y-m');
 @endphp
 <x-layouts.casca :menu="[]" titulo="Uso da IA">
-    <x-titulo :trilha="['Início', 'Uso da IA']" apoio="Tokens que o Agente gastou com a IA: cada leitura e cada texto escrito contam.">Uso da IA</x-titulo>
+    <x-titulo :trilha="['Início', 'Uso da IA']" apoio="Tokens que o Gerador gastou com a IA: cada leitura e cada texto escrito contam.">Uso da IA</x-titulo>
     <div class="flex flex-wrap items-start gap-6">
         <div class="flex min-w-[480px] flex-1 flex-col gap-6">
             <section class="overflow-hidden rounded-card bg-surface">

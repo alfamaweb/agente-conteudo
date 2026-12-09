@@ -11,7 +11,7 @@
     $rotulo = 'mb-2 block text-corpo font-medium text-texto';
 @endphp
 <x-layouts.projeto :p="$p" :base="$base" etapa="empresa">
-    <x-titulo :trilha="$trilha" apoio="Com isso, o Agente escreve do jeito da empresa.">
+    <x-titulo :trilha="$trilha" apoio="Com isso, o Gerador escreve do jeito da empresa.">
         Vamos conhecer a empresa
         <x-slot:acoes>
             @if ($base === 'p')
@@ -80,7 +80,7 @@
                 <form method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-data="{ texto: @js($resumo) }">
                     @csrf
                     <h2 class="mb-1 text-h4 font-medium">Resumo da empresa</h2>
-                    <p class="mt-1 text-legenda text-texto-apoio">É o que o Agente usa em todo o conteúdo. Corrija o que não estiver certo.</p>
+                    <p class="mt-1 text-legenda text-texto-apoio">É o que o Gerador usa em todo o conteúdo. Corrija o que não estiver certo.</p>
                     <div class="mt-3"><textarea name="resumo" rows="7" x-model="texto" class="{{ \App\View\Ui::AREA }}"></textarea></div>
                     <div class="mt-6 flex justify-end">
                         <button type="submit" class="{{ \App\View\Ui::botao() }}" :disabled="mudou || !texto.trim()">Está certo, ir para as perguntas →</button>

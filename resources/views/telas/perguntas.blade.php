@@ -17,7 +17,7 @@
             <template x-if="estado === 'preparando'">
                 <div class="flex flex-col gap-1">
                     <p class="text-grande font-medium text-texto">Preparando as perguntas…</p>
-                    <p class="text-corpo text-texto-2">O Agente está lendo o mapa e o perfil da empresa. Leva até um minuto; a tela atualiza sozinha.</p>
+                    <p class="text-corpo text-texto-2">O Gerador está lendo o mapa e o perfil da empresa. Leva até um minuto; a tela atualiza sozinha.</p>
                 </div>
             </template>
             <template x-if="estado === 'erro'">
@@ -66,7 +66,7 @@
                     <h2 class="text-h4 font-medium"><span class="text-texto-apoio" x-text="`Página ${passo + 1} de ${paginas.length} · `"></span><span x-text="paginas[passo][1]"></span></h2>
                     <label class="flex items-center gap-2 text-pequeno text-texto-2">
                         <input type="checkbox" :checked="puladas.includes(paginas[passo][0])" @change="alternarPulada(paginas[passo][0], $event.target.checked)">
-                        Pular esta página (o Agente escreve só com o perfil)
+                        Pular esta página (o Gerador escreve só com o perfil)
                     </label>
                 </div>
                 <div x-show="!puladas.includes(paginas[passo][0])" class="flex flex-col gap-6">

@@ -453,7 +453,7 @@ final class Fluxo
     }
 
     /**
-     * Pacote para o plugin Mapa de Conteúdo (Importar conteúdo do Agente): respostas.json no formato do formulário,
+     * Pacote para o plugin Mapa de Conteúdo (Importar conteúdo do Gerador): respostas.json no formato do formulário,
      * com a lista "arquivos" (chave do plugin => caminho no zip), a planilha e as imagens em arquivos/.
      */
     private static function pacoteWordpress(Projeto $p, string $site, array $entrada): string

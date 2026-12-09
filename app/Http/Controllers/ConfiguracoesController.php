@@ -37,7 +37,7 @@ class ConfiguracoesController
             $chave = trim((string) $r->input('chave'));
             ConfigIA::testar($v + ['chave' => $chave !== '' ? $chave : (ConfigIA::salvas()['chave'] ?? null)]);
 
-            return ['mensagem' => 'Agente conectado. Pode salvar.'];
+            return ['mensagem' => 'Gerador conectado. Pode salvar.'];
         });
     }
 

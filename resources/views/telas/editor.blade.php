@@ -164,7 +164,7 @@
                                     <button type="button" :disabled="pendente" @click="ajustar(@js($id), @js($ik))" class="flex items-center gap-1 rounded-ctl bg-roxo-suave px-2.5 py-1 text-legenda font-medium text-roxo disabled:opacity-50"><x-icone nome="chip-sparkles" :tamanho="12" /> {{ $rot }}</button>
                                 @endforeach
                             @endif
-                            <span x-show="pendente && ajustando === @js($ik)" x-cloak class="text-legenda text-primaria">O Agente está reescrevendo…</span>
+                            <span x-show="pendente && ajustando === @js($ik)" x-cloak class="text-legenda text-primaria">O Gerador está reescrevendo…</span>
                             @if ($cliente)
                                 <span x-show="!(pendente && ajustando === @js($ik))" class="text-legenda {{ $ver['restantes'] ? 'text-texto-apoio' : 'text-atencao' }}">
                                     @if ($ver['restantes'] === 0) Você usou as {{ $ver['total'] }} novas versões deste campo. Edite o texto à mão ou peça ajuda à equipe.

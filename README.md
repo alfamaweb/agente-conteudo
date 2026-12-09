@@ -1,15 +1,19 @@
-# Agente de Conteúdo (Alfama Web)
+# Gerador de Conteúdo (Alfama Web)
 
 Gera os textos do site de um cliente a partir do **mapa de conteúdo** (o `pacote-<cliente>.zip` criado pela skill `mapa-de-conteudo-site`). Cada texto sai do tamanho certo para o espaço do layout, sem inventar dados, e pode ser revisado, ajustado e aprovado na tela.
 
-Feito em **Laravel 13 (PHP 8.3)** com **MariaDB**, telas em Blade + Alpine.js e Tailwind.
+**O que ele gera são os textos.** As imagens são do cliente: o Gerador indica o que usar em cada espaço, recebe as fotos e entrega tudo junto no pacote para o WordPress. Ele não cria imagens.
+
+Feito em **Laravel 13 (PHP 8.3)** com **MariaDB**, telas em Blade + Alpine.js e Tailwind. Não usa Node.
+
+**Vai colocar no servidor?** Vá direto para [Publicar no servidor](#publicar-no-servidor).
 
 ## Como funciona
 
 1. **Início:** cada `.zip` colocado na pasta `mapas/` vira um cliente. Também dá para enviar o `.zip` pela tela.
-2. **Sua empresa:** cadastro da empresa (ramo, público, tom de voz, objetivo). O agente faz um resumo, que a pessoa confere.
-3. **Perguntas:** o agente monta as perguntas na fila (a tela mostra "Preparando as perguntas…" e atualiza sozinha) e pergunta só o que o site precisa, uma página do site por vez. Dados que não podem ser inventados (números, endereços, links) são pedidos aqui.
-4. **Textos:** o agente escreve parte por parte em segundo plano. Na tela dá para editar, pedir "mais curto / mais simples / outra versão", ver a prévia em cima do layout, enviar as imagens e aprovar. No fim, baixar o Word, a planilha, o JSON do mapa e o zip das imagens.
+2. **Sua empresa:** cadastro da empresa (ramo, público, tom de voz, objetivo). O Gerador faz um resumo, que a pessoa confere.
+3. **Perguntas:** o Gerador monta as perguntas na fila (a tela mostra "Preparando as perguntas…" e atualiza sozinha) e pergunta só o que o site precisa, uma página do site por vez. Dados que não podem ser inventados (números, endereços, links) são pedidos aqui.
+4. **Conteúdo:** o Gerador escreve parte por parte em segundo plano. Na tela dá para editar, pedir "mais curto / mais simples / outra versão", ver a prévia em cima do layout, enviar as imagens e aprovar. No fim, baixar o Word, a planilha, o JSON do mapa e o zip das imagens.
 
 A equipe da Alfama entra com a conta Google do domínio (veja **Login com Google** abaixo). O cliente não tem login: faz tudo sozinho pelo link "Enviar para o cliente" (gerar um link novo derruba o anterior). Quando ele clica em "Enviar para a Alfama", o aviso aparece na tela inicial.
 
@@ -39,7 +43,7 @@ Sem o `queue:work` rodando, a geração não começa e a tela avisa depois de al
 
 ## Provedor de IA
 
-O jeito normal é pela tela **Configurações da IA** (menu da equipe): qualquer pessoa da equipe escolhe o provedor (Gemini, Claude ou outro compatível com OpenAI), o modelo e a chave, e define o orçamento de tokens por mês e o limite de pedidos por dia. Antes de salvar, o Agente faz um pedido curto à IA; se a chave ou o modelo não funcionarem, nada muda. A chave fica criptografada no banco (tabela `configuracoes`), a tela mostra só o final dela e cada troca fica registrada com quem fez.
+O jeito normal é pela tela **Configurações da IA** (menu da equipe): qualquer pessoa da equipe escolhe o provedor (Gemini, Claude ou outro compatível com OpenAI), o modelo e a chave, e define o orçamento de tokens por mês e o limite de pedidos por dia. Antes de salvar, o Gerador faz um pedido curto à IA; se a chave ou o modelo não funcionarem, nada muda. A chave fica criptografada no banco (tabela `configuracoes`), a tela mostra só o final dela e cada troca fica registrada com quem fez.
 
 O que está salvo na tela vale mais que o `.env`. Enquanto a tela estiver vazia, vale o `.env`:
 
@@ -55,7 +59,7 @@ Preços por modelo (para o relatório de custo) ficam em `config/agente/precos.j
 
 ### Chave da IA por cliente
 
-Por padrão todos os clientes usam a chave do `.env`. Ao gerar o link em **Enviar para o cliente**, a equipe pode colar uma chave só daquele cliente (mesmo provedor e modelo do `.env`). Ela fica guardada criptografada com a `APP_KEY`, nunca volta para a tela e passa a ser usada em tudo o que a IA faz para aquele cliente. O uso dela aparece na tela **Uso da IA**, mas não conta no orçamento nem no limite de pedidos da Alfama. "Voltar para a chave da Alfama" apaga a chave do cliente.
+Por padrão todos os clientes usam a chave das **Configurações da IA** (ou do `.env`, se a tela estiver vazia). Ao gerar o link em **Enviar para o cliente**, a equipe pode colar uma chave só daquele cliente (mesmo provedor e modelo). Ela fica guardada criptografada com a `APP_KEY`, nunca volta para a tela e passa a ser usada em tudo o que a IA faz para aquele cliente. O uso dela aparece na tela **Uso da IA**, mas não conta no orçamento nem no limite de pedidos da Alfama. "Voltar para a chave da Alfama" apaga a chave do cliente.
 
 ## Login com Google
 
@@ -64,7 +68,7 @@ Com `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no `.env`, a tela de entrada mos
 Para criar as credenciais, no Google Cloud Console da conta da Alfama:
 
 1. **APIs e serviços › Tela de consentimento OAuth:** tipo **Interno** (só contas da organização).
-2. **Credenciais › Criar credenciais › ID do cliente OAuth:** tipo **Aplicativo da Web**, com o URI de redirecionamento `https://<endereço do agente>/entrar/google/retorno`.
+2. **Credenciais › Criar credenciais › ID do cliente OAuth:** tipo **Aplicativo da Web**, com os URIs de redirecionamento `https://<endereço do Gerador>/entrar/google/retorno` e, para testar no computador, `http://localhost:8000/entrar/google/retorno`.
 3. Copie o ID e a chave secreta para o `.env`.
 
 ## Onde ficam os dados
@@ -78,21 +82,21 @@ Para criar as credenciais, no Google Cloud Console da conta da Alfama:
 |---|---|
 | `projetos` | cliente, etapa, mapa de conteúdo, link do cliente, envio, chave da IA do cliente e andamento das perguntas |
 | `perfis` | cadastro da empresa e resumo |
-| `classificacoes` | se cada campo é escrito pelo agente ou informado pelo cliente |
+| `classificacoes` | se cada campo é escrito pelo Gerador ou informado pelo cliente |
 | `perguntas` e `respostas` | perguntas do site e o que foi respondido |
 | `geracoes` e `secoes_geradas` | andamento da geração e os textos de cada parte |
 | `edicoes` e `aprovacoes` | ajustes feitos na tela e partes aprovadas |
-| `imagens` | imagens enviadas pelo agente |
+| `imagens` | imagens enviadas pelo cliente ou pela equipe |
 | `versoes_campo` | quantas versões novas o cliente pediu em cada campo |
 | `consumo_ia` | cada chamada à IA: cliente, quem pediu, chave usada, tokens e custo |
 | `configuracoes` e `configuracoes_registro` | provedor, modelo, chave e orçamento da IA definidos na tela, e quem mudou o quê |
 
 ## Código
 
-- `app/Motor`: regras do agente, sem tela. Leitura do mapa, classificação dos campos, perguntas, geração por seção (com correção de tamanho e checagem de dados inventados), ajustes e exportação.
+- `app/Motor`: regras do Gerador, sem tela. Leitura do mapa, classificação dos campos, perguntas, geração por seção (com correção de tamanho e checagem de dados inventados), ajustes e exportação.
 - `app/Models` e `database/migrations`: tabelas do banco.
 - `app/Jobs`: o que roda na fila (montar as perguntas e escrever o conteúdo).
-- `wordpress-plugin/mapa-de-conteudo`: o plugin Mapa de Conteúdo, que recebe no WordPress o pacote gerado pelo agente.
+- `wordpress-plugin/mapa-de-conteudo`: o plugin Mapa de Conteúdo, que recebe no WordPress o pacote gerado pelo Gerador.
 - `app/Servidor`: fluxo de cada cliente, mapas da pasta, geração em segundo plano, edições, link do cliente e imagens.
 - `app/Http/Controllers`: as telas da Alfama (`/p/<cliente>`) e do cliente (`/c/<cliente>`), que são as mesmas.
 - `resources/views`: telas. `public/js`: o JavaScript das telas (módulos do navegador, com o Alpine em `public/js/vendor`). `resources/css/app.css` → `public/css/app.css`: o CSS.
@@ -119,31 +123,91 @@ No GitHub, os testes rodam sozinhos a cada push e em cada pull request (`.github
 ## Levar o conteúdo para o WordPress
 
 1. Na tela de conteúdo, baixe o **Pacote para o WordPress** (`<cliente>-pacote-wordpress.zip`). Ele traz o `respostas.json` (textos, quantidades e a lista de imagens), a planilha e as imagens em `arquivos/`.
-2. No WordPress do cliente, com o plugin **Mapa de Conteúdo 1.1** ou mais novo (o código está em `wordpress-plugin/mapa-de-conteudo`; para instalar, compacte essa pasta em .zip e envie em **Plugins › Adicionar novo**), abra **Mapa de Conteúdo › Painel › Importar conteúdo do Agente** e envie o zip. Os textos e imagens substituem as respostas dos mesmos campos.
+2. No WordPress do cliente, com o plugin **Mapa de Conteúdo 1.1** ou mais novo (o código está em `wordpress-plugin/mapa-de-conteudo`; para instalar, compacte essa pasta em .zip e envie em **Plugins › Adicionar novo**), abra **Mapa de Conteúdo › Painel › Importar conteúdo do Gerador** e envie o zip. Os textos e imagens substituem as respostas dos mesmos campos.
 3. Confira em **Respostas** e use **Aplicar no site**.
 
 O plugin confere as imagens com as mesmas regras do formulário do cliente (formato, peso de até 3 MB e medidas) e lista o que não entrou.
 
-## Publicar
+## Publicar no servidor
 
-Qualquer hospedagem com PHP 8.3 e MariaDB serve (pode ser o mesmo servidor de banco dos sites WordPress).
+### O que o servidor precisa
 
-1. Crie o banco `agente_conteudo`, copie `.env.example` para `.env` e preencha `APP_URL`, os `DB_*` e os `LLM_*`.
-2. No `.env` de produção: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning` e as variáveis do **Login com Google**. O log fica em `storage/logs`, um arquivo por dia, guardado por `LOG_DAILY_DAYS` dias (padrão 14).
-3. Rode `composer install --no-dev`, `php artisan key:generate`, `php artisan migrate --force` e `php artisan optimize`.
-4. Não precisa criar usuários: com o login do Google, quem é do domínio entra direto.
-5. Sirva só por HTTPS, com a raiz do site apontando para `public/`.
-6. Deixe a fila rodando com o Supervisor. O arquivo `deploy/supervisor-agente.conf` sobe 3 processos, ou seja, até três clientes gerando textos ao mesmo tempo. Ajuste `numprocs` se precisar.
+- **PHP 8.3** com as extensões `pdo_mysql`, `mbstring`, `xml`, `zip`, `curl`, `openssl`, `fileinfo` e `ctype`, e o **Composer**. Não precisa de Node: o CSS e o JavaScript já vêm prontos no repositório.
+- **MariaDB ou MySQL** (o projeto é testado com MariaDB 11.4), com um banco `agente_conteudo` e um usuário só dele. Pode ser o mesmo servidor de banco dos sites WordPress.
+- **Supervisor**, para manter a fila ligada.
+- Um **subdomínio com HTTPS** (ex.: `agente.alfamaweb.com.br`) com a raiz em `public/`.
+- `upload_max_filesize` e `post_max_size` de pelo menos **20M** no PHP: os mapas chegam a 4 MB e as imagens dos clientes a 15 MB.
+- Saída para a internet (HTTPS) para falar com a API da IA e com o Google no login.
 
-Em hospedagem compartilhada sem Supervisor, agende no cron:
+### Instalar
+
+```bash
+cd /var/www
+git clone https://github.com/alfamaweb/agente-conteudo.git
+cd agente-conteudo
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+php artisan key:generate
+```
+
+No `.env`, preencha:
+
+- `APP_URL=https://agente.alfamaweb.com.br` (o endereço final, com https: o login do Google usa esse valor), `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`.
+- `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Deixe `DB_INICIAR` vazio: ele só serve no Windows.
+- `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (veja **Login com Google**).
+- A chave da IA **não** precisa ir no `.env`: a equipe coloca pela tela **Configurações da IA** depois que o Gerador estiver no ar.
+
+Depois:
+
+```bash
+php artisan migrate --force
+php artisan optimize
+chown -R www-data:www-data storage bootstrap/cache
+```
+
+Aponte o site para `public/`. No nginx, o essencial:
+
+```nginx
+server {
+    server_name agente.alfamaweb.com.br;
+    root /var/www/agente-conteudo/public;
+    index index.php;
+    client_max_body_size 20M;
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location ~ \.php$ { include fastcgi_params; fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name; fastcgi_pass unix:/run/php/php8.3-fpm.sock; }
+}
+```
+
+No Apache, o `public/.htaccess` do Laravel já resolve: basta o `DocumentRoot` em `public/` com `AllowOverride All`.
+
+Por fim, a fila: copie `deploy/supervisor-agente.conf` para `/etc/supervisor/conf.d/`, ajuste o caminho e o usuário e rode `supervisorctl reread && supervisorctl update`. Ele sobe 3 processos, ou seja, até três clientes gerando conteúdo ao mesmo tempo (ajuste `numprocs` se precisar). Sem a fila, as perguntas e o conteúdo não são gerados.
+
+Não precisa criar usuários: com o login do Google, quem é do domínio entra direto.
+
+Em hospedagem compartilhada sem Supervisor, agende no cron (gerações longas podem ser cortadas pela hospedagem):
 
 ```
 * * * * * cd /caminho/agente-conteudo && php artisan queue:work --stop-when-empty --timeout=3600
 ```
 
+### Atualizar para uma versão nova
+
+```bash
+cd /var/www/agente-conteudo
+git pull
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize
+php artisan queue:restart
+```
+
+O `queue:restart` faz a fila terminar o que está fazendo e voltar com o código novo (o Supervisor religa sozinho).
+
 ### Backup
 
-Faça backup diário do banco (`mysqldump agente_conteudo`) e da pasta `storage/app/projetos` (mapas, capturas e imagens enviadas), e guarde a `APP_KEY` do `.env` num lugar seguro. Os três juntos restauram tudo.
+Backup diário do banco (`mysqldump agente_conteudo`) e da pasta `storage/app/projetos` (mapas, prints do layout e imagens enviadas). Guarde também a `APP_KEY` do `.env` num lugar seguro: é com ela que as chaves da IA são criptografadas, e sem ela as chaves salvas param de funcionar. Os três juntos restauram tudo.
+
+O log fica em `storage/logs`, um arquivo por dia, guardado por `LOG_DAILY_DAYS` dias (padrão 14).
 
 ### Segurança
 
@@ -151,4 +215,5 @@ Faça backup diário do banco (`mysqldump agente_conteudo`) e da pasta `storage/
 - O link do cliente vence em `VALIDADE_LINK_DIAS` dias (padrão 30). Gerar um link novo invalida o anterior.
 - O cliente tem limite de uso da IA: `LIMITE_IA_CLIENTE_MINUTO` (padrão 6) e `LIMITE_IA_CLIENTE_DIA` (padrão 150) pedidos por cliente.
 - Sessões e cache ficam no banco (`SESSION_DRIVER=database`, `CACHE_STORE=database`).
-- Toda chamada à IA fica registrada na tabela `consumo_ia` (cliente, quem pediu, tokens e custo). A tela **Uso da IA** mostra o gasto do mês por cliente. Com `ORCAMENTO_TOKENS_MES` ou `LIMITE_PEDIDOS_DIA` acima de zero, a IA pausa ao chegar no limite.
+- As chaves da IA (da Alfama e dos clientes) ficam criptografadas no banco e nunca voltam inteiras para a tela.
+- Toda chamada à IA fica registrada na tabela `consumo_ia` (cliente, quem pediu, tokens e custo). A tela **Uso da IA** mostra o gasto do mês por cliente. Com orçamento de tokens ou limite de pedidos definido em **Configurações da IA**, o Gerador pausa ao chegar no limite.

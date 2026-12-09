@@ -3,7 +3,7 @@
     <section class="flex w-full max-w-sm flex-col gap-6 rounded-card bg-surface p-8">
         <div class="flex items-center gap-2">
             <span class="flex size-[46px] shrink-0 items-center justify-center rounded-[10px] bg-[#0057fc]"><x-icone nome="glyph" :tamanho="26" /></span>
-            <span class="text-corpo leading-4 text-texto"><span class="block font-medium">Seu Agente</span><span class="font-medium">de </span><span class="font-bold text-alfama">Conteúdo</span></span>
+            <span class="text-corpo leading-4 text-texto"><span class="block font-medium">Seu Gerador</span><span class="font-medium">de </span><span class="font-bold text-alfama">Conteúdo</span></span>
         </div>
         <div>
             <h1 class="text-h2 font-medium text-texto">Entrar</h1>

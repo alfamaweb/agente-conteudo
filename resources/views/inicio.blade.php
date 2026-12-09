@@ -18,7 +18,7 @@
             <div class="flex min-w-[320px] flex-1 flex-col items-start gap-4">
                 <x-selo tom="roxo">Comece aqui</x-selo>
                 <h2 class="text-h2 font-medium text-texto">Gere o conteúdo do site a partir do mapa de conteúdo</h2>
-                <p class="text-botao font-normal text-texto-2">Cada mapa colocado na pasta <code class="text-corpo">{{ $pasta }}</code> vira um cliente. Em poucos minutos você recebe títulos, textos e botões do tamanho certo para cada espaço do layout.</p>
+                <p class="text-botao font-normal text-texto-2">Cada mapa colocado na pasta <code class="text-corpo">{{ $pasta }}</code> vira um cliente. Em poucos minutos você recebe títulos, textos e botões do tamanho certo para cada espaço do layout. As imagens são do cliente: o Gerador indica o que usar em cada espaço.</p>
                 @if ($projetos)
                     <x-link-botao :href="'/p/'.$projetos[0]['p']->slug.'/'.$projetos[0]['p']->etapa" dir="icon-arrow-right-white">Começar agora</x-link-botao>
                 @endif

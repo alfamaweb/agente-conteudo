@@ -52,7 +52,7 @@ class MDC_Admin {
         self::back('painel', array('ok' => 'importado'));
     }
     /**
-     * Pacote do Agente de Conteúdo: respostas.json (textos, quantidades, "enviar depois")
+     * Pacote do Gerador de Conteúdo: respostas.json (textos, quantidades, "enviar depois")
      * e as imagens em arquivos/, listadas em "arquivos" (chave => caminho no zip).
      */
     public static function importar_agente() {
@@ -145,7 +145,7 @@ class MDC_Admin {
         }
         echo '</nav>';
         if (isset($_GET['erro'])) {
-            $m = array('sem_arquivo' => 'Escolha o arquivo do pacote (.zip).', 'pacote_invalido' => 'Pacote inválido: o ZIP precisa ter o arquivo schema.json.', 'schema_invalido' => 'O schema.json não tem páginas. Gere o pacote de novo.', 'conteudo_invalido' => 'Pacote do Agente inválido: o ZIP precisa ter o arquivo respostas.json.', 'sem_formulario' => 'Importe primeiro o pacote do cliente (mapa de conteúdo).');
+            $m = array('sem_arquivo' => 'Escolha o arquivo do pacote (.zip).', 'pacote_invalido' => 'Pacote inválido: o ZIP precisa ter o arquivo schema.json.', 'schema_invalido' => 'O schema.json não tem páginas. Gere o pacote de novo.', 'conteudo_invalido' => 'Pacote do Gerador inválido: o ZIP precisa ter o arquivo respostas.json.', 'sem_formulario' => 'Importe primeiro o pacote do cliente (mapa de conteúdo).');
             self::notice(isset($m[$_GET['erro']]) ? $m[$_GET['erro']] : 'Não foi possível concluir.', 'error');
         }
         if (isset($_GET['ok'])) {
@@ -153,7 +153,7 @@ class MDC_Admin {
             if ($_GET['ok'] === 'agente') {
                 $res = get_transient('mdc_importacao_' . get_current_user_id());
                 if (is_array($res)) {
-                    self::notice('Conteúdo do Agente importado: ' . (int)$res['textos'] . ' textos e ' . (int)$res['imagens'] . ' imagens. Confira abaixo e use "Aplicar no site" para gravar nos campos do WordPress.');
+                    self::notice('Conteúdo do Gerador importado: ' . (int)$res['textos'] . ' textos e ' . (int)$res['imagens'] . ' imagens. Confira abaixo e use "Aplicar no site" para gravar nos campos do WordPress.');
                     if ($res['erros']) { self::notice('Itens não importados (' . count($res['erros']) . '): ' . implode(' · ', array_slice($res['erros'], 0, 20)), 'warning'); }
                 }
             } else {
@@ -180,8 +180,8 @@ class MDC_Admin {
         echo '</form>';
         if (!$s) { echo '<p style="margin-top:16px"><em>Nenhum formulário configurado ainda.</em></p>'; return; }
 
-        echo '<hr><h2>Importar conteúdo do Agente</h2>';
-        echo '<p>Envie o <code>pacote-wordpress.zip</code> baixado no Agente de Conteúdo. Ele traz os textos aprovados e as imagens e substitui as respostas dos mesmos campos.</p>';
+        echo '<hr><h2>Importar conteúdo do Gerador</h2>';
+        echo '<p>Envie o <code>pacote-wordpress.zip</code> baixado no Gerador de Conteúdo. Ele traz os textos aprovados e as imagens e substitui as respostas dos mesmos campos.</p>';
         echo '<form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return confirm(\'Os textos e imagens do pacote vão substituir as respostas dos mesmos campos. Continuar?\')">';
         echo '<input type="hidden" name="action" value="mdc_importar_agente">';
         wp_nonce_field('mdc_importar_agente');

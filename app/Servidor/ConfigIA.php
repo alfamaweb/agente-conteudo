@@ -144,7 +144,7 @@ final class ConfigIA
         $ia = Fabrica::montar(self::ia($valores), null);
         $r = $ia->gerarJSON(new Pedido('teste', 'Responda só em JSON.', 'Responda com ok igual a true.', Esquema::obj(['ok' => Esquema::bool()])));
         if (($r['dados']['ok'] ?? null) !== true) {
-            throw new \DomainException('O Agente se conectou, mas a resposta veio diferente do esperado. Confira o modelo.');
+            throw new \DomainException('O Gerador se conectou, mas a resposta veio diferente do esperado. Confira o modelo.');
         }
     }
 

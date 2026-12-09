@@ -11,7 +11,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $limite = fn (string $quando) => fn () => response()->json(['erro' => "O limite de pedidos ao Agente foi atingido {$quando}. Tente de novo mais tarde ou fale com a equipe da Alfama Web."], 429);
+        $limite = fn (string $quando) => fn () => response()->json(['erro' => "O limite de pedidos ao Gerador foi atingido {$quando}. Tente de novo mais tarde ou fale com a equipe da Alfama Web."], 429);
 
         RateLimiter::for('ia-cliente', fn (Request $r) => [
             Limit::perMinute(config('agente.limite_ia_cliente.por_minuto'))->by('min:'.$r->route('slug'))->response($limite('neste minuto')),

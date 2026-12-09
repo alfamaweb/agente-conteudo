@@ -29,11 +29,11 @@ final class Fabrica
     public static function aviso(): array
     {
         return match (self::provedorAtivo()) {
-            'demo' => ['texto' => 'Agente em demonstração, sem IA', 'tom' => 'verde'],
+            'demo' => ['texto' => 'Gerador em demonstração, sem IA', 'tom' => 'verde'],
             default => match (true) {
-                (bool) self::bloqueio() => ['texto' => 'Agente pausado: limite atingido', 'tom' => 'vermelho'],
-                ConfigIA::planoDeTeste() => ['texto' => 'Agente conectado (plano de teste)', 'tom' => 'laranja'],
-                default => ['texto' => 'Agente conectado', 'tom' => 'verde'],
+                (bool) self::bloqueio() => ['texto' => 'Gerador pausado: limite atingido', 'tom' => 'vermelho'],
+                ConfigIA::planoDeTeste() => ['texto' => 'Gerador conectado (plano de teste)', 'tom' => 'laranja'],
+                default => ['texto' => 'Gerador conectado', 'tom' => 'verde'],
             },
         };
     }

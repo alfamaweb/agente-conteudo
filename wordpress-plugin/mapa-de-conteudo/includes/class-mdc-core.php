@@ -107,7 +107,7 @@ class MDC_Core {
         return new WP_Error('mdc_erro', $msg, array('status' => $status));
     }
 
-    /** Grava um valor (v), uma quantidade (c) ou a marca "enviar depois" (l). Usado pelo formulário e pela importação do Agente. */
+    /** Grava um valor (v), uma quantidade (c) ou a marca "enviar depois" (l). Usado pelo formulário e pela importação do Gerador. */
     public static function gravar($chave, $tipo, $valor) {
         $pk = self::parse_key($chave);
         if (!$pk) { return self::erro('Chave inválida.'); }

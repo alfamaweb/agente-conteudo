@@ -13,7 +13,7 @@
                 <span class="flex size-[46px] shrink-0 items-center justify-center rounded-[10px] bg-[#0057fc]"><x-icone nome="glyph" :tamanho="26" /></span>
                 <span class="flex w-[113px] flex-col gap-2">
                     <span class="text-corpo leading-4 text-white">
-                        <span class="block font-medium">Seu Agente</span>
+                        <span class="block font-medium">Seu Gerador</span>
                         <span class="font-medium">de </span><span class="font-bold text-alfama">Conteúdo</span>
                     </span>
                     <img src="/icones/logo-alfama-dark.svg" alt="Alfama Web" width="66" height="9" class="h-[9px] w-[66.375px]">

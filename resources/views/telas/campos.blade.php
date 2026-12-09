@@ -1,9 +1,9 @@
 @php
-    $tipos = ['redacao' => 'O Agente escreve', 'fato' => 'O cliente informa', 'arquivo' => 'Arquivo (imagem/ícone)', 'automatico' => 'Automático do site'];
+    $tipos = ['redacao' => 'O Gerador escreve', 'fato' => 'O cliente informa', 'arquivo' => 'Arquivo (imagem/ícone)', 'automatico' => 'Automático do site'];
     $porPagina = collect($campos)->groupBy(fn ($c) => $c['pagina']['nome']);
 @endphp
 <x-layouts.projeto :p="$p" base="p" etapa="textos" titulo="Tipo dos campos">
-    <x-titulo :trilha="$trilha" apoio="Cada campo é escrito pelo Agente ou informado pelo cliente. Corrija se algum estiver errado.">Tipo dos campos</x-titulo>
+    <x-titulo :trilha="$trilha" apoio="Cada campo é escrito pelo Gerador ou informado pelo cliente. Corrija se algum estiver errado.">Tipo dos campos</x-titulo>
     @if ($erro)<x-aviso tom="vermelho">{{ $erro }}</x-aviso>@endif
     @if (session('ok'))<div class="mb-4"><x-aviso tom="verde">{{ session('ok') }}</x-aviso></div>@endif
     <form method="post" action="/p/{{ $p->slug }}/campos" class="flex flex-col gap-6">

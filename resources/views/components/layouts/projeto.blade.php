@@ -24,6 +24,6 @@
     ];
 @endphp
 <x-layouts.casca :menu="$menu" :cliente="$cliente" :projeto="$projeto" :titulo="$titulo ?? $p->nome">
-    <x-slot:barra><div data-barra><x-stepper :passos="$passos" :concluido="$p->etapa === 'textos' && $projeto['partes'] > 0 && $projeto['aprovadas'] === $projeto['partes']" /></div></x-slot:barra>
+    <x-slot:barra><div data-barra data-tutorial="etapas"><x-stepper :passos="$passos" :concluido="$p->etapa === 'textos' && $projeto['partes'] > 0 && $projeto['aprovadas'] === $projeto['partes']" /></div></x-slot:barra>
     {{ $slot }}
 </x-layouts.casca>

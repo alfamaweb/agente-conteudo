@@ -8,6 +8,7 @@
     $arquivos = ['pacote-wordpress.zip' => 'Pacote para o WordPress', 'respostas.json' => 'JSON do mapa', 'respostas.csv' => 'Planilha', 'relatorio.md' => 'Relatório'] + ($nImagens ? ['imagens.zip' => "Imagens ({$nImagens})"] : []);
 @endphp
 <x-layouts.projeto :p="$p" :base="$base" etapa="textos">
+    <x-tutorial tela="textos" :auto="$base === 'c'" />
     <x-titulo :trilha="array_merge($cliente ? [] : ['Início'], [$p->nome], $atual ? [$atual['nome']] : [])" apoio="Leia cada parte, mude o que quiser e aprove. Simples assim.">
         {{ $gerando ? 'Escrevendo seu conteúdo…' : ($secoes->count() ? 'Seu conteúdo está pronto!' : 'Vamos escrever o conteúdo') }}
         <x-slot:acoes>
@@ -25,7 +26,7 @@
             <div class="mb-4"><x-aviso tom="verde">{{ $cliente ? "Você enviou o conteúdo para a Alfama em {$quando}. Ainda dá para ajustar e enviar de novo." : "O cliente finalizou e enviou o conteúdo em {$quando}." }}</x-aviso></div>
         @endif
 
-        <div class="mb-4" x-data="painelGeracao(@js($rota))" x-init="iniciar()">
+        <div class="mb-4" data-tutorial="textos-progresso" x-data="painelGeracao(@js($rota))" x-init="iniciar()">
             <x-card>
                 <template x-if="!e"><p class="text-corpo text-texto-2">Carregando…</p></template>
                 <template x-if="e">
@@ -56,7 +57,7 @@
 
         @if ($atual)
             @if (count($vista['paginas']) > 1)
-                <div class="mb-4 flex flex-wrap items-center gap-2">
+                <div class="mb-4 flex flex-wrap items-center gap-2" data-tutorial="textos-paginas">
                     @foreach ($vista['paginas'] as $pg)
                         <a href="{{ $rota }}/textos?pagina={{ $pg['id'] }}" data-parcial class="inline-flex h-9 items-center gap-2 rounded-full border px-4 text-corpo font-medium {{ $pg['id'] === $atual['id'] ? 'border-primaria bg-primaria-suave text-primaria' : 'border-borda bg-surface text-texto-2' }}">
                             {{ $pg['nome'] }} <span class="text-legenda text-texto-apoio">{{ collect($pg['secoes'])->where('aprovada', true)->count() }}/{{ count($pg['secoes']) }}</span>
@@ -74,7 +75,7 @@
             <div class="flex flex-wrap items-center gap-4">
                 <span class="text-corpo text-texto-2">{{ $aprovadas >= $secoes->count() ? 'Todas as '.$secoes->count().' partes aprovadas' : "{$aprovadas} de {$secoes->count()} partes aprovadas · dá para aprovar o resto depois" }}</span>
                 @if ($cliente)
-                    <span class="flex items-center gap-3" x-data="{ erro: null, pendente: false, async mandar() { this.pendente = true; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erro = r.erro; else window.atualizarTela(); } }">
+                    <span class="flex items-center gap-3" data-tutorial="textos-enviar" x-data="{ erro: null, pendente: false, async mandar() { this.pendente = true; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erro = r.erro; else window.atualizarTela(); } }">
                         <span x-show="erro" class="text-legenda text-erro" x-text="erro"></span>
                         <button type="button" class="{{ $bt::botao() }}" :disabled="pendente" @click="mandar()">
                             <span x-text="pendente ? 'Enviando…' : '{{ $envio ? 'Enviar de novo' : 'Enviar para a Alfama' }}'"></span> <x-icone nome="icon-arrow-right-white" />

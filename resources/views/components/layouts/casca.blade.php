@@ -87,7 +87,7 @@
                 <button type="submit" class="shrink-0 text-legenda font-medium uppercase text-lateral-apoio hover:text-white">Sair</button>
             </form>
         @endif
-        <div class="flex flex-col gap-4 rounded-ctl border border-lateral-ativo px-3 py-4" x-data="{ copiado: false }">
+        <div class="flex flex-col gap-4 rounded-ctl border border-lateral-ativo px-3 py-4" data-tutorial="ajuda" x-data="{ copiado: false }">
             <span class="flex size-8 items-center justify-center rounded-ctl bg-lateral-ativo"><x-icone nome="icon-message" /></span>
             <span class="flex flex-col gap-1">
                 <span class="text-corpo font-medium text-white">Precisa de ajuda?</span>
@@ -104,6 +104,9 @@
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex h-16 shrink-0 items-center justify-end gap-2 px-8 py-3">
             <span class="flex items-center gap-1.5 pr-2 text-corpo text-texto-2"><span class="size-1.5 rounded-full {{ $cor }}"></span>{{ $aviso['texto'] }}</span>
+            @if ($projeto)
+                <button type="button" data-tutorial-abrir onclick="window.tutorial?.abrir()" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-eye" /> Como usar</button>
+            @endif
             <a href="mailto:{{ $email }}" title="{{ $email }}" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-alert" /> Ajuda</a>
         </header>
         {{ $barra }}

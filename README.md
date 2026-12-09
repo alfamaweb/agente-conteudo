@@ -17,6 +17,8 @@ Feito em **Laravel 13 (PHP 8.3)** com **MariaDB**, telas em Blade + Alpine.js e 
 
 A equipe da Alfama entra com a conta Google do domínio (veja **Login com Google** abaixo). O cliente não tem login: faz tudo sozinho pelo link "Enviar para o cliente" (gerar um link novo derruba o anterior). Quando ele clica em "Enviar para a Alfama", o aviso aparece na tela inicial.
 
+**Tutorial:** cada tela do cliente tem um tutorial guiado que destaca as partes da tela com uma explicação curta. Ele abre sozinho na primeira vez que o cliente entra em cada tela e, depois, pelo botão **Como usar** no topo (a equipe também vê o botão). Os passos ficam em `resources/views/components/tutorial.blade.php`, e cada passo aponta para um elemento marcado com `data-tutorial="..."` na tela.
+
 ## Rodar no computador (Windows com Laragon)
 
 1. Instale o **Laragon** (traz PHP 8.3, Composer e MySQL; o MariaDB pode ser adicionado no menu **Ferramentas → Quick add**). Clique em **Iniciar tudo** para ligar o banco.

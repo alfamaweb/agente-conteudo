@@ -11,6 +11,7 @@
     $rotulo = 'mb-2 block text-corpo font-medium text-texto';
 @endphp
 <x-layouts.projeto :p="$p" :base="$base" etapa="empresa">
+    <x-tutorial tela="empresa" :auto="$base === 'c'" />
     <x-titulo :trilha="$trilha" apoio="Com isso, o Gerador escreve do jeito da empresa.">
         Vamos conhecer a empresa
         <x-slot:acoes>
@@ -25,7 +26,7 @@
             <form method="post" action="/{{ $base }}/{{ $p->slug }}/empresa">
                 @csrf
                 <h2 class="mb-5 text-h4 font-medium">Sobre a empresa</h2>
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2" data-tutorial="empresa-dados">
                     <div><label for="nome" class="{{ $rotulo }}">Nome da empresa</label><input id="nome" name="nome" x-model="f.nome" class="{{ \App\View\Ui::ENTRADA }}"></div>
                     <div><label for="regiao" class="{{ $rotulo }}">Onde atende?</label><input id="regiao" name="regiao" x-model="f.regiao" placeholder="Ex.: Boituva/SP e região" class="{{ \App\View\Ui::ENTRADA }}"></div>
                 </div>
@@ -46,7 +47,7 @@
                     </div>
                     <div><label for="publico" class="{{ $rotulo }}">Quem são os clientes?</label><input id="publico" name="publico" x-model="f.publico" class="{{ \App\View\Ui::ENTRADA }}"></div>
                 </div>
-                <div class="mt-6">
+                <div class="mt-6" data-tutorial="empresa-tom">
                     <p class="{{ $rotulo }}">Tom de voz</p>
                     <input type="hidden" name="tom" :value="f.tom">
                     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -58,7 +59,7 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="mt-6">
+                <div class="mt-6" data-tutorial="empresa-objetivo">
                     <p class="{{ $rotulo }}">O que o visitante deve fazer no site?</p>
                     <div class="flex flex-col gap-2">
                         @foreach ($objetivos as $o)
@@ -68,7 +69,7 @@
                 </div>
                 @if (session('erro'))<div class="mt-6"><x-aviso tom="vermelho">{{ session('erro') }}</x-aviso></div>@endif
                 <div class="mt-8 flex justify-end">
-                    <button type="submit" class="{{ \App\View\Ui::botao() }}" @if ($resumo !== null) :disabled="!mudou" @endif>
+                    <button type="submit" data-tutorial="empresa-salvar" class="{{ \App\View\Ui::botao() }}" @if ($resumo !== null) :disabled="!mudou" @endif>
                         {{ $resumo === null ? 'Salvar e gerar o resumo' : 'Salvar e refazer o resumo' }}
                     </button>
                 </div>
@@ -77,7 +78,7 @@
 
         @if ($resumo !== null)
             <x-card id="resumo">
-                <form method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-data="{ texto: @js($resumo) }">
+                <form data-tutorial="empresa-resumo" method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-data="{ texto: @js($resumo) }">
                     @csrf
                     <h2 class="mb-1 text-h4 font-medium">Resumo da empresa</h2>
                     <p class="mt-1 text-legenda text-texto-apoio">É o que o Gerador usa em todo o conteúdo. Corrija o que não estiver certo.</p>

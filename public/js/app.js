@@ -2,6 +2,7 @@ import Alpine from 'alpine';
 import { editorTextos } from 'editor-textos';
 import { formPerguntas } from 'form-perguntas';
 import { painelGeracao } from 'painel-geracao';
+import { iniciarTutorial } from 'tutorial';
 
 const token = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
@@ -67,3 +68,4 @@ Alpine.data('formPerguntas', formPerguntas);
 Alpine.data('painelGeracao', painelGeracao);
 window.Alpine = Alpine;
 Alpine.start();
+iniciarTutorial();

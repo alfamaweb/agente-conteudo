@@ -80,6 +80,16 @@ class TelasTest extends TestCase
         $this->withCredentials()->withCookie(AcessoCliente::cookie($p->slug), $codigo)->postJson("/c/{$p->slug}/enviar")->assertForbidden();
     }
 
+    public function test_tutorial_abre_sozinho_so_para_o_cliente(): void
+    {
+        $p = Projeto::criar('IEL', file_get_contents(Mapas::IEL));
+        $codigo = Convite::gerar($p);
+        $this->withCookie(AcessoCliente::cookie($p->slug), $codigo)->get("/c/{$p->slug}/empresa")->assertOk()
+            ->assertSee('data-tela="empresa" data-auto="1"', false)->assertSee('Como usar')->assertSee('Bem-vindo ao Gerador de Conteúdo');
+        $this->equipe()->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('data-auto="0"', false)->assertSee('Como usar');
+        $this->get('/')->assertOk()->assertDontSee('Como usar');
+    }
+
     public function test_link_do_cliente_vence_e_uso_da_ia_tem_limite(): void
     {
         $p = Projeto::criar('IEL', file_get_contents(Mapas::IEL));

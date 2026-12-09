@@ -27,7 +27,7 @@
     $kb = fn ($n) => $n > 1048576 ? number_format($n / 1048576, 1, ',', '').' MB' : max(1, (int) round($n / 1024)).' KB';
 @endphp
 <div data-editor class="flex flex-1 scroll-mt-4 items-start gap-5" x-data="editorTextos(@js($dados))" :data-rascunho="temRascunho() ? 1 : 0">
-    <nav class="sticky top-4 flex w-[232px] shrink-0 flex-col gap-1 rounded-card bg-surface p-3">
+    <nav data-tutorial="textos-partes" class="sticky top-4 flex w-[232px] shrink-0 flex-col gap-1 rounded-card bg-surface p-3">
         <x-sobrelinha class="mb-1">Partes da página</x-sobrelinha>
         @foreach ($secoesPg as $s)
             @php($ehAtual = $s['id'] === $secao['id'])
@@ -103,7 +103,7 @@
                                         <button type="button" class="rounded-ctl px-2 py-1 text-legenda font-medium uppercase text-texto-2 hover:bg-muted" @click="removerImagem(@js($ik), @js($versao))">Remover</button>
                                     </div>
                                 @else
-                                    <label @dragover.prevent="arrastando = @js($kv)" @dragleave="arrastando = null" @drop.prevent="arrastando = null; enviarImagem(@js($ik), @js($versao), $event.dataTransfer.files[0])"
+                                    <label data-tutorial="textos-imagem" @dragover.prevent="arrastando = @js($kv)" @dragleave="arrastando = null" @drop.prevent="arrastando = null; enviarImagem(@js($ik), @js($versao), $event.dataTransfer.files[0])"
                                         :class="arrastando === @js($kv) ? 'border-primaria bg-primaria-suave' : 'border-borda-campo bg-canvas hover:border-primaria'"
                                         class="flex cursor-pointer flex-col items-center gap-1 rounded-ctl border border-dashed px-4 py-5 text-center transition-colors">
                                         <span class="text-corpo font-medium text-primaria" x-text="salvando === @js($kv) ? 'Enviando…' : 'Escolher imagem'"></span>
@@ -129,7 +129,7 @@
                     @php($titulo = preg_match('/^t[ií]tulo/iu', $c['nome']) && ($c['max'] ?? 0) <= 90)
                     <div class="flex flex-col gap-2">
                         <x-sobrelinha class="text-texto-2">{{ $rotulo }}</x-sobrelinha>
-                        <textarea x-model="rascunho[@js($ik)].texto" @focus="foco = @js($ik)" rows="{{ $grande ? 4 : ($titulo ? 2 : 1) }}"
+                        <textarea data-tutorial="textos-campo" x-model="rascunho[@js($ik)].texto" @focus="foco = @js($ik)" rows="{{ $grande ? 4 : ($titulo ? 2 : 1) }}"
                             :class="foco === @js($ik) ? 'border-primaria' : 'border-borda'"
                             class="w-full resize-y rounded-ctl border bg-surface px-4 py-3.5 text-texto outline-none {{ $titulo ? 'text-h2 font-medium' : ($c['k'] === 'B' ? 'text-corpo font-medium' : 'text-botao') }}"></textarea>
                         @if ($c['k'] === 'B')
@@ -158,7 +158,7 @@
                             <button type="button" x-show="mudou(@js($ik))" x-cloak @click="salvar(@js($ik))" class="ml-auto rounded-ctl bg-primaria px-3 py-1 text-legenda font-medium uppercase text-white" x-text="salvando === @js($ik) ? 'Salvando…' : 'Salvar'"></button>
                         </div>
                         @php($ver = $versoes[$ik] ?? ['usadas' => 0, 'total' => $limiteVersoes, 'restantes' => $limiteVersoes])
-                        <div class="flex flex-wrap items-center gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5" data-tutorial="textos-ajustes">
                             @if (! $cliente || $ver['restantes'] > 0)
                                 @foreach ($pedidos as $id => $rot)
                                     <button type="button" :disabled="pendente" @click="ajustar(@js($id), @js($ik))" class="flex items-center gap-1 rounded-ctl bg-roxo-suave px-2.5 py-1 text-legenda font-medium text-roxo disabled:opacity-50"><x-icone nome="chip-sparkles" :tamanho="12" /> {{ $rot }}</button>
@@ -192,13 +192,13 @@
             @if ($secao['aprovada'])
                 <button type="button" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="aprovar(false)">Desaprovar</button>
             @else
-                <button type="button" class="{{ $bt::botao() }}" :disabled="pendente" @click="aprovar(true)"><x-icone nome="icon-check-white" /> Aprovar esta parte</button>
+                <button type="button" data-tutorial="textos-aprovar" class="{{ $bt::botao() }}" :disabled="pendente" @click="aprovar(true)"><x-icone nome="icon-check-white" /> Aprovar esta parte</button>
             @endif
         </div>
     </section>
 
     <aside class="sticky top-4 flex w-[300px] shrink-0 flex-col gap-4">
-        <div class="flex flex-col gap-3 rounded-card bg-surface p-6">
+        <div class="flex flex-col gap-3 rounded-card bg-surface p-6" data-tutorial="textos-layout">
             <div class="flex items-center justify-between gap-2">
                 <p class="text-grande font-medium text-texto">No layout</p>
                 <label x-show="noLayout().length || campos.some(c => c.imagens?.desktop)" class="flex items-center gap-1.5 text-legenda text-texto-2"><input type="checkbox" x-model="mostrar"> Conteúdo novo</label>
@@ -218,7 +218,7 @@
                 <div class="flex h-32 w-full items-center justify-center rounded-ctl bg-muted text-legenda text-texto-apoio">Sem recorte do layout</div>
             @endif
         </div>
-        <div class="flex flex-col gap-3.5 rounded-card bg-surface p-6">
+        <div class="flex flex-col gap-3.5 rounded-card bg-surface p-6" data-tutorial="textos-qualidade">
             <p class="text-grande font-medium text-texto">Como está este texto</p>
             @foreach ($metricas as [$tit, $apoio, $ok, $valor])
                 <div class="flex flex-col gap-1">

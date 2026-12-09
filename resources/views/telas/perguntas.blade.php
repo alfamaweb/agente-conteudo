@@ -1,4 +1,5 @@
 <x-layouts.projeto :p="$p" :base="$base" etapa="perguntas">
+    <x-tutorial tela="perguntas" :auto="$base === 'c'" />
     <x-titulo :trilha="$trilha" apoio="Só o que o site precisa. Se não souber agora, marque para enviar depois.">
         Perguntas do site
         <x-slot:acoes>
@@ -35,7 +36,7 @@
             <div class="mb-6"><x-aviso tom="vermelho">Não deu para refazer as perguntas: {{ $preparo['erro'] }} As perguntas abaixo continuam valendo.</x-aviso></div>
         @endif
         <div x-data="formPerguntas(@js(['rota' => "/{$base}/{$p->slug}/perguntas", 'perguntas' => $perguntas, 'base' => $baseEmpresa]))" x-ref="topo" class="flex scroll-mt-6 flex-col gap-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3" data-tutorial="perguntas-contador">
                 <div class="flex gap-3">
                     <span class="inline-flex items-center rounded-etiqueta px-2 py-0.5 text-legenda font-medium" :class="faltam ? '{{ $bt::TONS['laranja'] }}' : '{{ $bt::TONS['verde'] }}'"
                         x-text="faltam ? (faltam === 1 ? 'Falta 1 pergunta' : `Faltam ${faltam} perguntas`) : 'Tudo respondido'"></span>
@@ -45,7 +46,7 @@
                 <button type="button" class="{{ $bt::botao('fantasma') }}" :disabled="pendente" @click="refazer()">Refazer perguntas</button>
             </div>
 
-            <nav aria-label="Páginas do site" class="flex flex-wrap gap-2">
+            <nav data-tutorial="perguntas-paginas" aria-label="Páginas do site" class="flex flex-wrap gap-2">
                 <template x-for="([pid, nome], i) in paginas" :key="pid">
                     <button type="button" :disabled="pendente" @click="i !== passo && salvar(false, i)" :aria-current="i === passo ? 'step' : null"
                         :class="i === passo ? 'border border-primaria bg-primaria-suave text-texto' : 'border border-borda bg-surface text-texto-2 hover:border-borda-campo'"
@@ -64,14 +65,14 @@
             <x-card>
                 <div class="mb-4 flex items-center justify-between">
                     <h2 class="text-h4 font-medium"><span class="text-texto-apoio" x-text="`Página ${passo + 1} de ${paginas.length} · `"></span><span x-text="paginas[passo][1]"></span></h2>
-                    <label class="flex items-center gap-2 text-pequeno text-texto-2">
+                    <label class="flex items-center gap-2 text-pequeno text-texto-2" data-tutorial="perguntas-pular">
                         <input type="checkbox" :checked="puladas.includes(paginas[passo][0])" @change="alternarPulada(paginas[passo][0], $event.target.checked)">
                         Pular esta página (o Gerador escreve só com o perfil)
                     </label>
                 </div>
                 <div x-show="!puladas.includes(paginas[passo][0])" class="flex flex-col gap-6">
                     <template x-for="q in daPagina()" :key="q.id">
-                        <div class="border-t border-borda pt-5 first:border-0 first:pt-0">
+                        <div class="border-t border-borda pt-5 first:border-0 first:pt-0" data-tutorial="perguntas-pergunta">
                             <p class="mb-3 text-corpo font-medium" x-text="q.texto"></p>
                             <template x-if="q.camada === 2">
                                 <textarea rows="3" x-model="contexto[q.id]" placeholder="Escreva do seu jeito." class="{{ $bt::AREA }}"></textarea>
@@ -100,7 +101,7 @@
                                             <p x-show="c.formato" class="mt-1 text-legenda text-texto-apoio" x-text="c.formato"></p>
                                         </div>
                                     </template>
-                                    <label class="flex items-center gap-2 text-pequeno text-texto-2">
+                                    <label class="flex items-center gap-2 text-pequeno text-texto-2" data-tutorial="perguntas-depois">
                                         <input type="checkbox" :checked="tudoDepois(q)" @change="alternarDepois(q, $event.target.checked)"> Não sei agora / envio depois
                                     </label>
                                 </div>
@@ -112,7 +113,7 @@
 
             <template x-if="erro"><div class="rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}" x-text="erro"></div></template>
             <p x-show="comProblema" x-cloak class="text-right text-legenda text-atencao">Há respostas marcadas em vermelho. Dá para salvar assim, mas vale corrigir antes de gerar o conteúdo.</p>
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3" data-tutorial="perguntas-botoes">
                 <button type="button" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="salvar(false)">Salvar e continuar depois</button>
                 <div class="flex gap-3">
                     <button type="button" x-show="passo > 0" class="{{ $bt::botao('fantasma') }}" :disabled="pendente" @click="salvar(false, passo - 1)"><x-icone nome="icon-arrow-left" /> Página anterior</button>

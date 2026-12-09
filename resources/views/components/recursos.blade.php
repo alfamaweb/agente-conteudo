@@ -5,6 +5,7 @@
         'editor-textos' => 'js/editor-textos.js',
         'form-perguntas' => 'js/form-perguntas.js',
         'painel-geracao' => 'js/painel-geracao.js',
+        'tutorial' => 'js/tutorial.js',
     ];
 @endphp
 <link rel="stylesheet" href="{{ $v('css/app.css') }}">

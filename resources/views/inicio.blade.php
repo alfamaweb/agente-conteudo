@@ -94,6 +94,10 @@
                 <x-card class="flex flex-col gap-4">
                     <h3 class="text-grande font-medium text-texto">Ficou com dúvida?</h3>
                     <p class="text-corpo text-texto-2">O mapa de conteúdo é gerado pela skill do Claude a partir do Figma. O passo a passo completo está no README do projeto.</p>
+                    <div class="flex flex-col gap-2">
+                        <a href="https://github.com/alfamaweb/agente-conteudo#readme" target="_blank" rel="noopener" class="{{ \App\View\Ui::botao('secundario', 'h-11 w-full') }}"><x-icone nome="icon-eye" /> Ver o passo a passo</a>
+                        <a href="mailto:{{ config('agente.contato_email') }}" class="{{ \App\View\Ui::botao('fantasma', 'h-11 w-full') }}">Falar com a equipe</a>
+                    </div>
                 </x-card>
             </div>
         </div>

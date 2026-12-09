@@ -37,7 +37,7 @@ class ConfiguracoesTest extends TestCase
     {
         $this->get('/configuracoes')->assertRedirect('/entrar');
         $this->actingAs(User::factory()->create())->get('/configuracoes')->assertOk()
-            ->assertSee('Configurações da IA')->assertSee('Vindo do .env');
+            ->assertSee('IA do Gerador')->assertSee('Vindo do .env');
     }
 
     public function test_salvar_testa_a_chave_guarda_criptografada_e_passa_a_valer(): void

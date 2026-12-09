@@ -4,8 +4,8 @@
     $passos = ['Coloque o mapa na pasta ou envie o .zip', 'Conte sobre a empresa', 'Responda às perguntas do site', 'Revise, aprove e baixe o conteúdo'];
 @endphp
 <x-layouts.casca :menu="[]" titulo="Início">
-    <x-titulo :trilha="['Início', 'Visão geral']" apoio="Escolha um cliente para continuar ou comece um novo.">
-        Olá!
+    <x-titulo :trilha="['Início', 'Visão geral']" apoio="O que você quer fazer hoje?">
+        Olá{{ auth()->user()?->name ? ', '.strtok(auth()->user()->name, ' ') : '' }}!
         @if ($novos)
             <x-slot:acoes><x-selo tom="laranja">{{ $novos }} {{ $novos === 1 ? 'novo envio de cliente' : 'novos envios de clientes' }}</x-selo></x-slot:acoes>
         @endif

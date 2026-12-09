@@ -44,22 +44,21 @@
                 <a href="/#novo-cliente" class="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-ctl bg-primaria px-5 py-2.5 text-botao font-medium uppercase text-white hover:bg-primaria-escura">
                     <x-icone nome="icon-plus" /> Novo cliente
                 </a>
-                <a href="/" @if ($caminho === '/') aria-current="page" @endif class="flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $caminho === '/' ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
-                    <span class="flex size-6 items-center justify-center"><x-icone nome="nav-inicio-ativo" /></span>
-                    Todos os clientes
-                </a>
-                <a href="/uso" @if ($caminho === '/uso') aria-current="page" @endif class="-mt-4 flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $caminho === '/uso' ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
-                    <span class="flex size-6 items-center justify-center"><x-icone nome="nav-config" /></span>
-                    Uso da IA
-                </a>
-                <a href="/configuracoes" @if ($caminho === '/configuracoes') aria-current="page" @endif class="-mt-4 flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $caminho === '/configuracoes' ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
-                    <span class="flex size-6 items-center justify-center"><x-icone nome="nav-config" /></span>
-                    Configurações da IA
-                </a>
+                <div class="flex flex-col gap-4">
+                    <p class="text-corpo font-medium uppercase text-lateral-rotulo">Menu</p>
+                    <nav class="flex flex-col gap-2">
+                        @foreach ([['/', 'Início', 'nav-inicio-ativo'], ['/uso', 'Uso da IA', 'nav-uso'], ['/configuracoes', 'Configurações', 'nav-config']] as [$href, $rotulo, $icone])
+                            <a href="{{ $href }}" @if ($caminho === $href) aria-current="page" @endif class="flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $caminho === $href ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
+                                <span class="flex size-6 items-center justify-center"><x-icone :nome="$icone" /></span>
+                                {{ $rotulo }}
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
             @endif
             @if ($menu)
             <div class="flex flex-col gap-4">
-                @if ($cliente || ! $projeto)
+                @if ($cliente)
                     <p class="text-corpo font-medium uppercase text-lateral-rotulo">Menu</p>
                 @else
                     <div class="flex flex-col gap-0.5">
@@ -81,23 +80,21 @@
         </div>
         <div class="mt-8 flex flex-col gap-4">
         @if (! $cliente && auth()->check())
-            <form method="post" action="/sair" class="flex items-center justify-between gap-2 rounded-ctl bg-lateral-ativo px-3 py-2.5">
+            <form method="post" action="/sair">
                 @csrf
-                <span class="min-w-0 truncate text-corpo text-white" title="{{ auth()->user()->email }}">{{ auth()->user()->name }}</span>
-                <button type="submit" class="shrink-0 text-legenda font-medium uppercase text-lateral-apoio hover:text-white">Sair</button>
+                <button type="submit" class="flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white h-12 w-full hover:bg-lateral-ativo">
+                    <span class="flex size-6 items-center justify-center"><x-icone nome="nav-sair" /></span>
+                    Sair
+                </button>
             </form>
         @endif
-        <div class="flex flex-col gap-4 rounded-ctl border border-lateral-ativo px-3 py-4" data-tutorial="ajuda" x-data="{ copiado: false }">
+        <div class="flex min-h-[194px] flex-col justify-between gap-2 rounded-ctl border border-lateral-ativo px-3 py-4" data-tutorial="ajuda">
             <span class="flex size-8 items-center justify-center rounded-ctl bg-lateral-ativo"><x-icone nome="icon-message" /></span>
-            <span class="flex flex-col gap-1">
+            <span class="flex flex-col gap-1 pt-2">
                 <span class="text-corpo font-medium text-white">Precisa de ajuda?</span>
-                <span class="text-sobrelinha text-lateral-apoio">{{ $cliente ? 'Fale com a equipe da Alfama Web pelo e-mail:' : 'Fale com o time da Alfama Web pelo e-mail:' }}</span>
+                <span class="text-sobrelinha leading-[normal] text-lateral-apoio">Fale com {{ $cliente ? 'a equipe' : 'um especialista' }} da Alfama Web.</span>
             </span>
-            <span class="flex flex-col gap-2">
-                <a href="mailto:{{ $email }}" class="break-all text-sobrelinha font-medium text-white hover:underline">{{ $email }}</a>
-                <button type="button" @click="navigator.clipboard.writeText(@js($email)).then(() => { copiado = true; setTimeout(() => copiado = false, 2000) })"
-                    class="rounded-ctl bg-lateral-ativo px-3 py-1.5 text-legenda font-medium uppercase text-white hover:bg-primaria" x-text="copiado ? 'E-mail copiado ✓' : 'Copiar e-mail'">Copiar e-mail</button>
-            </span>
+            <a href="mailto:{{ $email }}" title="{{ $email }}" class="flex w-full items-center justify-center rounded-ctl bg-surface px-3 py-2.5 text-botao font-medium uppercase text-texto hover:bg-muted">Contato</a>
         </div>
         </div>
     </aside>
@@ -108,6 +105,23 @@
                 <button type="button" data-tutorial-abrir onclick="window.tutorial?.abrir()" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-eye" /> Como usar</button>
             @endif
             <a href="mailto:{{ $email }}" title="{{ $email }}" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-alert" /> Ajuda</a>
+            @if (! $cliente && auth()->check())
+                @php($usuario = auth()->user())
+                <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false" @keydown.escape="aberto = false">
+                    <button type="button" @click="aberto = !aberto" :aria-expanded="aberto" class="flex h-10 items-center gap-2 rounded-ctl border border-borda bg-surface py-2 pl-2 pr-2.5 text-corpo font-medium text-texto-corpo hover:border-primaria">
+                        <span class="flex size-6 items-center justify-center rounded-[4px] bg-primaria text-legenda font-medium uppercase text-white">{{ mb_substr($usuario->name, 0, 1) }}</span>
+                        {{ $usuario->name }}
+                        <x-icone nome="icon-chevron-down" />
+                    </button>
+                    <div x-show="aberto" x-cloak class="absolute right-0 top-12 z-20 flex w-64 flex-col rounded-ctl border border-borda bg-surface p-2 shadow-[0px_6px_12px_0px_rgba(85,94,102,0.12)]">
+                        <span class="truncate px-3 py-2 text-legenda text-texto-2">{{ $usuario->email }}</span>
+                        <form method="post" action="/sair">
+                            @csrf
+                            <button type="submit" class="w-full rounded-etiqueta px-3 py-2 text-left text-corpo font-medium text-texto hover:bg-subtle">Sair</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </header>
         {{ $barra }}
         <main class="flex flex-1 flex-col px-8 pb-6 pt-4">{{ $slot }}</main>

@@ -42,7 +42,7 @@ class TelasTest extends TestCase
         $p = Projeto::criar('IEL', file_get_contents(Mapas::IEL));
         $this->equipe();
         $this->get('/')->assertOk()->assertSee('IEL')->assertSee('Falta a empresa');
-        $this->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('Vamos conhecer a empresa')->assertDontSee('Resumo da empresa');
+        $this->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('Vamos conhecer a sua empresa')->assertDontSee('Resumo da empresa');
 
         $this->post("/p/{$p->slug}/empresa", ['nome' => 'Instituto'])->assertSessionHas('erro');
         $this->post("/p/{$p->slug}/empresa", self::PERFIL)->assertRedirect();

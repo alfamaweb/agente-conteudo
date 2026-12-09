@@ -4,10 +4,11 @@
         'empresa' => [
             [null, 'Bem-vindo ao Gerador de Conteúdo', 'Em três passos você conta sobre a sua empresa, responde algumas perguntas e recebe os textos do seu site prontos, no tamanho certo de cada espaço. Vamos ver como funciona?'],
             ['etapas', 'Seu caminho', 'Aqui você acompanha em que passo está. Dá para voltar a qualquer passo depois: tudo o que você faz fica salvo.'],
+            ['empresa-progresso', 'Três partes rápidas', 'São só três partes curtas sobre a empresa. Leva uns 5 minutos.'],
             ['empresa-dados', 'Conte sobre a empresa', 'Escreva do seu jeito, como se explicasse para um cliente. Quanto mais detalhes reais, melhores os textos.'],
             ['empresa-tom', 'Tom de voz', 'Escolha como a empresa fala com os clientes. Os textos vão seguir esse jeito.'],
             ['empresa-objetivo', 'O que o visitante deve fazer', 'Isso define para onde os textos e os botões do site levam quem visita.'],
-            ['empresa-salvar', 'Gerar o resumo', 'O Gerador lê o que você escreveu e monta um resumo da empresa.'],
+            ['empresa-salvar', 'Seguir', 'Continue para a próxima parte. Na última, o Gerador lê tudo e monta um resumo da empresa.'],
             ['empresa-resumo', 'Confira o resumo', 'É a base de todos os textos. Corrija o que não estiver certo e siga para as perguntas.'],
             ['empresa-google', 'Como procuram vocês no Google', 'O Gerador sugere o que as pessoas digitariam para achar cada página. Ajuste se quiser: essa busca entra no título principal da página.'],
             ['ajuda', 'Precisa de ajuda?', 'Se travar em alguma parte, fale com a equipe da Alfama Web por este e-mail. Para ver este tutorial de novo, use o botão "Como usar" no topo.'],

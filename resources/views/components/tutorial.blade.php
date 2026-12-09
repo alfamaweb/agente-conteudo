@@ -1,6 +1,16 @@
 @props(['tela', 'auto' => false])
 @php
     $passos = [
+        'inicio' => [
+            [null, 'Bem-vindo ao Gerador de Conteúdo', 'O Gerador escreve os textos do site de cada cliente a partir do mapa de conteúdo, no tamanho certo de cada espaço do layout. Vamos ver como usar?'],
+            ['inicio-comece', 'Como funciona', 'São quatro passos: o mapa vira um cliente, o cliente conta sobre a empresa, responde às perguntas e o Gerador escreve. Depois é só revisar, aprovar e baixar.'],
+            ['inicio-novo', 'Cadastre um cliente', 'Mapas colocados na pasta aparecem sozinhos. Se não estiver lá, envie aqui o pacote .zip gerado pela skill do Claude a partir do Figma.'],
+            ['inicio-clientes', 'Seus clientes', 'Cada linha mostra em que passo o cliente está e quanto já foi aprovado. Clique para continuar de onde parou.'],
+            ['inicio-uso', 'Uso da IA', 'Quantos tokens e pedidos o Gerador já usou no mês. Os limites ficam em Configurações.'],
+            ['menu-equipe', 'Menu', 'Início, uso da IA e configurações da IA ficam aqui. Dentro de um cliente, o menu também mostra os passos dele.'],
+            ['status-ia', 'Situação da IA', 'Mostra se o Gerador está conectado. Laranja quer dizer plano de teste: use só dados fictícios.'],
+            ['ajuda', 'Precisa de ajuda?', 'Fale com a equipe por aqui. Para ver este tutorial de novo, use o botão "Como usar" no topo.'],
+        ],
         'empresa' => [
             [null, 'Bem-vindo ao Gerador de Conteúdo', 'Em três passos você conta sobre a sua empresa, responde algumas perguntas e recebe os textos do seu site prontos, no tamanho certo de cada espaço. Vamos ver como funciona?'],
             ['etapas', 'Seu caminho', 'Aqui você acompanha em que passo está. Dá para voltar a qualquer passo depois: tudo o que você faz fica salvo.'],

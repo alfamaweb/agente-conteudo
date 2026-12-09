@@ -44,7 +44,7 @@
                 <a href="/#novo-cliente" class="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-ctl bg-primaria px-5 py-2.5 text-botao font-medium uppercase text-white hover:bg-primaria-escura">
                     <x-icone nome="icon-plus" /> Novo cliente
                 </a>
-                <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-4" data-tutorial="menu-equipe">
                     <p class="text-corpo font-medium uppercase text-lateral-rotulo">Menu</p>
                     <nav class="flex flex-col gap-2">
                         @foreach ([['/', 'Início', 'nav-inicio-ativo'], ['/uso', 'Uso da IA', 'nav-uso'], ['/configuracoes', 'Configurações', 'nav-config']] as [$href, $rotulo, $icone])
@@ -100,8 +100,8 @@
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex h-16 shrink-0 items-center justify-end gap-2 px-8 py-3">
-            <span class="flex items-center gap-1.5 pr-2 text-corpo text-texto-2"><span class="size-1.5 rounded-full {{ $cor }}"></span>{{ $aviso['texto'] }}</span>
-            @if ($projeto)
+            <span data-tutorial="status-ia" class="flex items-center gap-1.5 pr-2 text-corpo text-texto-2"><span class="size-1.5 rounded-full {{ $cor }}"></span>{{ $aviso['texto'] }}</span>
+            @if ($projeto || $caminho === '/')
                 <button type="button" data-tutorial-abrir onclick="window.tutorial?.abrir()" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-eye" /> Como usar</button>
             @endif
             <a href="mailto:{{ $email }}" title="{{ $email }}" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-alert" /> Ajuda</a>

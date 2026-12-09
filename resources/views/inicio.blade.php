@@ -4,6 +4,7 @@
     $passos = ['Coloque o mapa na pasta ou envie o .zip', 'Conte sobre a empresa', 'Responda às perguntas do site', 'Revise, aprove e baixe o conteúdo'];
 @endphp
 <x-layouts.casca :menu="[]" titulo="Início">
+    <x-tutorial tela="inicio" :auto="true" />
     <x-titulo :trilha="['Início', 'Visão geral']" apoio="O que você quer fazer hoje?">
         Olá{{ auth()->user()?->name ? ', '.strtok(auth()->user()->name, ' ') : '' }}!
         @if ($novos)
@@ -14,7 +15,7 @@
         @if ($erros)
             <x-aviso tom="vermelho"><strong>Mapas que não puderam ser lidos:</strong> {{ collect($erros)->map(fn ($e) => "{$e['arquivo']} ({$e['motivo']})")->join(' · ') }}</x-aviso>
         @endif
-        <section class="flex flex-wrap items-center gap-8 rounded-card border border-primaria bg-surface px-8 py-6">
+        <section data-tutorial="inicio-comece" class="flex flex-wrap items-center gap-8 rounded-card border border-primaria bg-surface px-8 py-6">
             <div class="flex min-w-[320px] flex-1 flex-col items-start gap-4">
                 <x-selo tom="roxo">Comece aqui</x-selo>
                 <h2 class="text-h2 font-medium text-texto">Gere o conteúdo do site a partir do mapa de conteúdo</h2>
@@ -33,7 +34,7 @@
             </ol>
         </section>
         <div class="flex flex-wrap items-start gap-6">
-            <section class="min-w-[480px] flex-1 overflow-hidden rounded-card bg-surface">
+            <section data-tutorial="inicio-clientes" class="min-w-[480px] flex-1 overflow-hidden rounded-card bg-surface">
                 <div class="flex items-center justify-between px-6 py-5">
                     <h2 class="text-h5 font-medium text-texto">Clientes</h2>
                     <span class="text-corpo text-texto-2">{{ count($projetos) }} {{ count($projetos) === 1 ? 'cliente' : 'clientes' }}</span>
@@ -73,8 +74,8 @@
                 @endforelse
             </section>
             <div class="flex w-[340px] flex-col gap-6">
-                <x-consumo-ia :c="$consumo" />
-                <x-card id="novo-cliente">
+                <div data-tutorial="inicio-uso"><x-consumo-ia :c="$consumo" /></div>
+                <x-card id="novo-cliente" data-tutorial="inicio-novo">
                     <h2 class="mb-1 text-grande font-medium text-texto">Novo cliente</h2>
                     <p class="mb-5 text-corpo text-texto-2">Se o mapa não estiver na pasta, envie o pacote aqui.</p>
                     <form method="post" action="/projetos" enctype="multipart/form-data" class="flex flex-col gap-5">
@@ -93,9 +94,9 @@
                 </x-card>
                 <x-card class="flex flex-col gap-4">
                     <h3 class="text-grande font-medium text-texto">Ficou com dúvida?</h3>
-                    <p class="text-corpo text-texto-2">O mapa de conteúdo é gerado pela skill do Claude a partir do Figma. O passo a passo completo está no README do projeto.</p>
+                    <p class="text-corpo text-texto-2">O tutorial mostra cada parte desta tela em menos de um minuto. O mapa de conteúdo é gerado pela skill do Claude a partir do Figma.</p>
                     <div class="flex flex-col gap-2">
-                        <a href="https://github.com/alfamaweb/agente-conteudo#readme" target="_blank" rel="noopener" class="{{ \App\View\Ui::botao('secundario', 'h-11 w-full') }}"><x-icone nome="icon-eye" /> Ver o passo a passo</a>
+                        <button type="button" onclick="window.tutorial?.abrir()" class="{{ \App\View\Ui::botao('secundario', 'h-11 w-full') }}"><x-icone nome="icon-eye" /> Ver o tutorial</button>
                         <a href="mailto:{{ config('agente.contato_email') }}" class="{{ \App\View\Ui::botao('fantasma', 'h-11 w-full') }}">Falar com a equipe</a>
                     </div>
                 </x-card>

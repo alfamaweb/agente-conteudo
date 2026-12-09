@@ -87,7 +87,7 @@ class TelasTest extends TestCase
         $this->withCookie(AcessoCliente::cookie($p->slug), $codigo)->get("/c/{$p->slug}/empresa")->assertOk()
             ->assertSee('data-tela="empresa" data-auto="1"', false)->assertSee('Como usar')->assertSee('Bem-vindo ao Gerador de Conteúdo');
         $this->equipe()->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('data-auto="0"', false)->assertSee('Como usar');
-        $this->get('/')->assertOk()->assertDontSee('Como usar');
+        $this->get('/')->assertOk()->assertSee('data-tela="inicio" data-auto="1"', false)->assertSee('Como usar')->assertSee('Ver o tutorial');
     }
 
     public function test_link_do_cliente_vence_e_uso_da_ia_tem_limite(): void

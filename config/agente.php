@@ -12,6 +12,7 @@ return [
         'por_dia' => (int) env('LIMITE_IA_CLIENTE_DIA', 150),
     ],
     'contato_email' => env('CONTATO_EMAIL', 'atendimento@alfamaweb.com.br'),
+    'contato_whatsapp' => env('CONTATO_WHATSAPP', '557996879010'),
     'limite_versoes_por_campo' => (int) env('LIMITE_VERSOES_POR_CAMPO', 5),
     'orcamento' => [
         'tokens_mes' => (int) env('ORCAMENTO_TOKENS_MES', 0),

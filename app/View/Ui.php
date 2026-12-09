@@ -23,6 +23,13 @@ final class Ui
         return 'inline-flex items-center justify-center gap-2 rounded-ctl px-5 py-2.5 text-botao font-medium uppercase whitespace-nowrap transition-colors disabled:cursor-not-allowed '.self::BOTAO[$tipo].' '.$extra;
     }
 
+    public static function whatsapp(?string $cliente = null): string
+    {
+        $msg = 'Olá! Estou usando o Gerador de Conteúdo e estou com dificuldade.'.($cliente ? " Cliente: {$cliente}." : '');
+
+        return 'https://wa.me/'.preg_replace('/\D/', '', (string) config('agente.contato_whatsapp')).'?text='.rawurlencode($msg);
+    }
+
     public const ENTRADA = 'h-10 w-full rounded-ctl border border-borda-campo bg-surface px-3 text-corpo text-texto placeholder:text-texto-apoio';
 
     public const AREA = 'w-full rounded-ctl border border-borda-campo bg-surface px-3 py-2 text-corpo text-texto placeholder:text-texto-apoio';

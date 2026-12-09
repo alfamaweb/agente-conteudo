@@ -1,5 +1,4 @@
 @php
-    $email = config('agente.contato_email');
     $campo = 'flex h-10 items-center gap-2 rounded-ctl border border-borda-campo bg-surface px-3 focus-within:border-primaria focus-within:shadow-[0_0_0_3px_rgba(0,87,252,0.25)]';
     $passos = [
         ['Conte sobre a sua empresa', 'Leva uns 5 minutos. É só responder.'],
@@ -34,7 +33,7 @@
             </ol>
         </div>
         <div class="relative flex flex-col items-center gap-2 text-white">
-            <a href="mailto:{{ $email }}" class="text-corpo font-medium leading-4 hover:underline">Dúvidas? {{ $email }}</a>
+            <a href="{{ \App\View\Ui::whatsapp() }}" target="_blank" rel="noopener" class="text-corpo font-medium leading-4 hover:underline">Dúvidas? Fale pelo WhatsApp</a>
             <span class="flex items-center gap-1 text-legenda leading-4">Uma solução: <img src="/icones/logo-alfama-dark.svg" alt="Alfama Web" width="88" height="12" style="width: 88.5px; height: 12px"></span>
         </div>
     </aside>
@@ -76,7 +75,7 @@
             @endif
             <p class="flex flex-wrap justify-center gap-1 text-corpo">
                 <span class="text-texto-2">Problemas para entrar?</span>
-                <a href="mailto:{{ $email }}" class="font-medium text-primaria hover:underline">Fale com a Alfama Web</a>
+                <a href="{{ \App\View\Ui::whatsapp() }}" target="_blank" rel="noopener" class="font-medium text-primaria hover:underline">Fale com a Alfama Web</a>
             </p>
         </div>
     </section>

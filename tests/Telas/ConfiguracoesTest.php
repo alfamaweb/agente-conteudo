@@ -77,7 +77,7 @@ class ConfiguracoesTest extends TestCase
         $this->postJson('/configuracoes', ['opcao' => 'gemini', 'modelo' => 'gemini-flash-latest', 'chave' => '', 'tokens_mes' => 0])->assertOk();
         $this->assertSame(self::CHAVE, ConfigIA::ia()['api_key']);
         $this->assertSame('gemini-flash-latest', ConfigIA::ia()['modelo']);
-        $this->assertSame('Gerador conectado (plano de teste)', Fabrica::aviso()['texto']);
+        $this->assertSame('Gerador conectado', Fabrica::aviso()['texto']);
         $this->postJson('/configuracoes', ['opcao' => 'gemini', 'modelo' => 'gemini-flash-latest', 'plano_pago' => true])->assertOk();
         $this->assertSame('Gerador conectado', Fabrica::aviso()['texto']);
 

@@ -3,15 +3,16 @@
     $aviso = $cliente ? ['texto' => 'Tudo o que você faz fica salvo', 'tom' => 'verde'] : \App\Motor\IA\Fabrica::aviso();
     $cor = ['verde' => 'bg-sucesso', 'laranja' => 'bg-atencao'][$aviso['tom']] ?? 'bg-erro';
     $caminho = '/'.trim(request()->path(), '/');
-    $email = config('agente.contato_email');
+    $wpp = \App\View\Ui::whatsapp($projeto['nome'] ?? null);
+    $item = 'flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white';
 @endphp
 <x-layouts.base :titulo="$titulo">
 <div class="flex min-h-screen bg-canvas">
-    <aside class="sticky top-0 flex h-screen w-60 shrink-0 flex-col justify-between overflow-y-auto bg-lateral p-8">
+    <aside class="sticky top-0 flex h-screen w-60 shrink-0 flex-col justify-between overflow-y-auto overflow-x-hidden bg-lateral p-8 transition-[width,padding] recolhido:w-[88px] recolhido:px-5">
         <div class="flex flex-col gap-6">
             <a @if (! $cliente) href="/" @endif class="flex items-center gap-2">
                 <span class="flex size-[46px] shrink-0 items-center justify-center rounded-[10px] bg-[#0057fc]"><x-icone nome="glyph" :tamanho="26" /></span>
-                <span class="flex w-[113px] flex-col gap-2">
+                <span class="flex w-[113px] flex-col gap-2 recolhido:hidden">
                     <span class="text-corpo leading-4 text-white">
                         <span class="block font-medium">Seu Gerador</span>
                         <span class="font-medium">de </span><span class="font-bold text-alfama">Conteúdo</span>
@@ -22,7 +23,7 @@
             <div class="h-px w-full bg-lateral-ativo"></div>
             @if ($cliente)
                 @if ($projeto)
-                    <div class="flex flex-col gap-3 rounded-ctl bg-lateral-ativo px-3 py-3">
+                    <div class="flex flex-col gap-3 rounded-ctl bg-lateral-ativo px-3 py-3 recolhido:hidden">
                         <span class="flex flex-col gap-0.5">
                             <span class="text-sobrelinha font-medium uppercase tracking-[0.66px] text-lateral-apoio">Seu site</span>
                             <span class="text-corpo font-medium text-white">{{ $projeto['nome'] }}</span>
@@ -41,16 +42,16 @@
                     </div>
                 @endif
             @else
-                <a href="/#novo-cliente" class="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-ctl bg-primaria px-5 py-2.5 text-botao font-medium uppercase text-white hover:bg-primaria-escura">
-                    <x-icone nome="icon-plus" /> Novo cliente
+                <a href="/#novo-cliente" title="Novo cliente" class="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-ctl bg-primaria px-5 py-2.5 text-botao font-medium uppercase text-white hover:bg-primaria-escura recolhido:px-0">
+                    <x-icone nome="icon-plus" /> <span class="recolhido:hidden">Novo cliente</span>
                 </a>
                 <div class="flex flex-col gap-4" data-tutorial="menu-equipe">
-                    <p class="text-corpo font-medium uppercase text-lateral-rotulo">Menu</p>
+                    <p class="text-corpo font-medium uppercase text-lateral-rotulo recolhido:hidden">Menu</p>
                     <nav class="flex flex-col gap-2">
                         @foreach ([['/', 'Início', 'nav-inicio-ativo'], ['/uso', 'Uso da IA', 'nav-uso'], ['/configuracoes', 'Configurações', 'nav-config']] as [$href, $rotulo, $icone])
-                            <a href="{{ $href }}" @if ($caminho === $href) aria-current="page" @endif class="flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $caminho === $href ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
-                                <span class="flex size-6 items-center justify-center"><x-icone :nome="$icone" /></span>
-                                {{ $rotulo }}
+                            <a href="{{ $href }}" title="{{ $rotulo }}" @if ($caminho === $href) aria-current="page" @endif class="{{ $item }} {{ $caminho === $href ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
+                                <span class="flex size-6 shrink-0 items-center justify-center"><x-icone :nome="$icone" /></span>
+                                <span class="recolhido:hidden">{{ $rotulo }}</span>
                             </a>
                         @endforeach
                     </nav>
@@ -59,9 +60,9 @@
             @if ($menu)
             <div class="flex flex-col gap-4">
                 @if ($cliente)
-                    <p class="text-corpo font-medium uppercase text-lateral-rotulo">Menu</p>
+                    <p class="text-corpo font-medium uppercase text-lateral-rotulo recolhido:hidden">Menu</p>
                 @else
-                    <div class="flex flex-col gap-0.5">
+                    <div class="flex flex-col gap-0.5 recolhido:hidden">
                         <p class="text-sobrelinha font-medium uppercase tracking-[0.66px] text-lateral-rotulo">Cliente</p>
                         <p class="truncate text-corpo font-medium text-white" title="{{ $projeto['nome'] }}">{{ $projeto['nome'] }}</p>
                     </div>
@@ -69,9 +70,9 @@
                 <nav class="flex flex-col gap-2">
                     @foreach ($menu as $m)
                         @php($ativo = $m['href'] === '/' ? $caminho === '/' : str_starts_with($caminho, $m['href']))
-                        <a href="{{ $m['href'] }}" @if ($ativo) aria-current="page" @endif class="flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white {{ $ativo ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
-                            <span class="flex size-6 items-center justify-center"><x-icone :nome="$m['icone']" /></span>
-                            {{ $m['rotulo'] }}
+                        <a href="{{ $m['href'] }}" title="{{ $m['rotulo'] }}" @if ($ativo) aria-current="page" @endif class="{{ $item }} {{ $ativo ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
+                            <span class="flex size-6 shrink-0 items-center justify-center"><x-icone :nome="$m['icone']" /></span>
+                            <span class="recolhido:hidden">{{ $m['rotulo'] }}</span>
                         </a>
                     @endforeach
                 </nav>
@@ -82,29 +83,33 @@
         @if (! $cliente && auth()->check())
             <form method="post" action="/sair">
                 @csrf
-                <button type="submit" class="flex items-center gap-2 whitespace-nowrap rounded-ctl p-3 text-corpo font-medium uppercase text-white h-12 w-full hover:bg-lateral-ativo">
-                    <span class="flex size-6 items-center justify-center"><x-icone nome="nav-sair" /></span>
-                    Sair
+                <button type="submit" title="Sair" class="{{ $item }} h-12 w-full hover:bg-lateral-ativo">
+                    <span class="flex size-6 shrink-0 items-center justify-center"><x-icone nome="nav-sair" /></span>
+                    <span class="recolhido:hidden">Sair</span>
                 </button>
             </form>
         @endif
-        <div class="flex min-h-[194px] flex-col justify-between gap-2 rounded-ctl border border-lateral-ativo px-3 py-4" data-tutorial="ajuda">
+        <div class="flex min-h-[194px] flex-col justify-between gap-2 rounded-ctl border border-lateral-ativo px-3 py-4 recolhido:hidden" data-tutorial="ajuda">
             <span class="flex size-8 items-center justify-center rounded-ctl bg-lateral-ativo"><x-icone nome="icon-message" /></span>
             <span class="flex flex-col gap-1 pt-2">
                 <span class="text-corpo font-medium text-white">Precisa de ajuda?</span>
-                <span class="text-sobrelinha leading-[normal] text-lateral-apoio">Fale com {{ $cliente ? 'a equipe' : 'um especialista' }} da Alfama Web.</span>
+                <span class="text-sobrelinha leading-[normal] text-lateral-apoio">Fale com {{ $cliente ? 'a equipe' : 'um especialista' }} da Alfama Web pelo WhatsApp.</span>
             </span>
-            <a href="mailto:{{ $email }}" title="{{ $email }}" class="flex w-full items-center justify-center rounded-ctl bg-surface px-3 py-2.5 text-botao font-medium uppercase text-texto hover:bg-muted">Contato</a>
+            <a href="{{ $wpp }}" target="_blank" rel="noopener" class="flex w-full items-center justify-center rounded-ctl bg-surface px-3 py-2.5 text-botao font-medium uppercase text-texto hover:bg-muted">WhatsApp</a>
         </div>
+        <a href="{{ $wpp }}" target="_blank" rel="noopener" title="Precisa de ajuda? Fale pelo WhatsApp" class="hidden size-12 items-center justify-center rounded-ctl border border-lateral-ativo hover:bg-lateral-ativo recolhido:flex"><x-icone nome="icon-message" /></a>
         </div>
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex h-16 shrink-0 items-center justify-end gap-2 px-8 py-3">
+            <button type="button" data-tutorial="recolher" class="mr-auto flex size-10 items-center justify-center rounded-ctl border border-borda bg-surface hover:border-primaria"
+                onclick="const r = document.documentElement.dataset.menu === 'recolhido'; if (r) delete document.documentElement.dataset.menu; else document.documentElement.dataset.menu = 'recolhido'; try { localStorage.setItem('menu', r ? 'aberto' : 'recolhido') } catch {}"
+                aria-label="Recolher ou expandir o menu" title="Recolher ou expandir o menu"><x-icone nome="icon-menu-lateral" /></button>
             <span data-tutorial="status-ia" class="flex items-center gap-1.5 pr-2 text-corpo text-texto-2"><span class="size-1.5 rounded-full {{ $cor }}"></span>{{ $aviso['texto'] }}</span>
             @if ($projeto || $caminho === '/')
                 <button type="button" data-tutorial-abrir onclick="window.tutorial?.abrir()" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-eye" /> Como usar</button>
             @endif
-            <a href="mailto:{{ $email }}" title="{{ $email }}" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-alert" /> Ajuda</a>
+            <a href="{{ $wpp }}" target="_blank" rel="noopener" title="Falar com a Alfama Web pelo WhatsApp" class="flex h-10 items-center gap-1.5 rounded-ctl border border-borda bg-surface px-3 text-corpo font-medium text-texto-corpo hover:border-primaria"><x-icone nome="icon-alert" /> Ajuda</a>
             @if (! $cliente && auth()->check())
                 @php($usuario = auth()->user())
                 <div class="relative" x-data="{ aberto: false }" @click.outside="aberto = false" @keydown.escape="aberto = false">

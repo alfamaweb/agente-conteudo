@@ -97,7 +97,7 @@
                     <p class="text-corpo text-texto-2">O tutorial mostra cada parte desta tela em menos de um minuto. O mapa de conteúdo é gerado pela skill do Claude a partir do Figma.</p>
                     <div class="flex flex-col gap-2">
                         <button type="button" onclick="window.tutorial?.abrir()" class="{{ \App\View\Ui::botao('secundario', 'h-11 w-full') }}"><x-icone nome="icon-eye" /> Ver o tutorial</button>
-                        <a href="mailto:{{ config('agente.contato_email') }}" class="{{ \App\View\Ui::botao('fantasma', 'h-11 w-full') }}">Falar com a equipe</a>
+                        <a href="{{ \App\View\Ui::whatsapp() }}" target="_blank" rel="noopener" class="{{ \App\View\Ui::botao('fantasma', 'h-11 w-full') }}">Falar no WhatsApp</a>
                     </div>
                 </x-card>
             </div>

@@ -34,9 +34,6 @@
                         <span class="text-sobrelinha font-medium uppercase tracking-[0.66px] text-texto-apoio">Em uso agora</span>
                         <p class="text-corpo text-texto-2">{{ $cfg::OPCOES[$c['opcao']] ?? 'Provedor definido no .env' }}@if ($c['opcao'] !== 'demo' && $c['modelo']) · {{ $c['modelo'] }}@endif</p>
                         <p class="text-legenda text-texto-apoio">{{ $c['origem'] === 'painel' ? 'Definido nesta tela.' : 'Vindo do .env do servidor. Ao salvar aqui, esta tela passa a valer.' }}</p>
-                        @if ($c['opcao'] === 'gemini' && ! $c['plano_pago'])
-                            <x-aviso tom="laranja">Plano gratuito: só para testes, sem dados reais de clientes.</x-aviso>
-                        @endif
                     </div>
                     <div>
                         <label for="opcao" class="mb-2 block text-corpo font-medium text-texto">Provedor</label>
@@ -71,10 +68,6 @@
                         @endif
                         <input id="chave" type="password" x-model="chave" autocomplete="off" :placeholder="finalChave ? 'Colar uma chave nova para trocar' : 'Cole a chave'" class="{{ $bt::ENTRADA }}">
                         <p class="mt-1 text-legenda text-texto-apoio">Fica guardada criptografada e não aparece de novo. Antes de salvar, o Gerador faz um pedido curto para conferir se a chave e o modelo funcionam.</p>
-                    </div>
-                    <div x-show="opcao === 'gemini'" class="flex flex-col gap-2">
-                        <label class="flex items-center gap-2 text-corpo text-texto"><input type="checkbox" x-model="plano_pago"> Esta chave é de um projeto com faturamento ativo (plano pago)</label>
-                        <div x-show="!plano_pago" class="rounded-card px-4 py-3 text-legenda {{ $bt::TONS['laranja'] }}">No plano gratuito, o Google pode usar o que o Gerador envia (perfil da empresa, respostas e textos) para melhorar os produtos dele. O Gerador não tem como saber o que é real: por isso, enquanto for gratuito, use só para testes, com empresas e dados inventados. Ao ativar o faturamento no Google Cloud, marque a opção acima.</div>
                     </div>
                     <template x-if="erro"><div class="rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}" x-text="erro"></div></template>
                     <template x-if="msg"><div class="rounded-card px-4 py-3 text-corpo {{ $bt::TONS['verde'] }}" x-text="msg"></div></template>

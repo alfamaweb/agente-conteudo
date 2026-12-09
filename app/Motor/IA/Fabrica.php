@@ -28,13 +28,10 @@ final class Fabrica
     /** @return array{texto: string, tom: string} */
     public static function aviso(): array
     {
-        return match (self::provedorAtivo()) {
-            'demo' => ['texto' => 'Gerador em demonstração, sem IA', 'tom' => 'verde'],
-            default => match (true) {
-                (bool) self::bloqueio() => ['texto' => 'Gerador pausado: limite atingido', 'tom' => 'vermelho'],
-                ConfigIA::planoDeTeste() => ['texto' => 'Gerador conectado (plano de teste)', 'tom' => 'laranja'],
-                default => ['texto' => 'Gerador conectado', 'tom' => 'verde'],
-            },
+        return match (true) {
+            self::provedorAtivo() === 'demo' => ['texto' => 'Gerador desconectado', 'tom' => 'vermelho'],
+            (bool) self::bloqueio() => ['texto' => 'Gerador pausado: limite atingido', 'tom' => 'vermelho'],
+            default => ['texto' => 'Gerador conectado', 'tom' => 'verde'],
         };
     }
 

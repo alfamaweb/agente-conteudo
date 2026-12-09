@@ -8,8 +8,9 @@
             ['inicio-clientes', 'Seus clientes', 'Cada linha mostra em que passo o cliente está e quanto já foi aprovado. Clique para continuar de onde parou.'],
             ['inicio-uso', 'Uso da IA', 'Quantos tokens e pedidos o Gerador já usou no mês. Os limites ficam em Configurações.'],
             ['menu-equipe', 'Menu', 'Início, uso da IA e configurações da IA ficam aqui. Dentro de um cliente, o menu também mostra os passos dele.'],
-            ['status-ia', 'Situação da IA', 'Mostra se o Gerador está conectado. Laranja quer dizer plano de teste: use só dados fictícios.'],
-            ['ajuda', 'Precisa de ajuda?', 'Fale com a equipe por aqui. Para ver este tutorial de novo, use o botão "Como usar" no topo.'],
+            ['status-ia', 'Situação da IA', 'Mostra se o Gerador está conectado. Se aparecer desconectado ou pausado, confira as Configurações.'],
+            ['recolher', 'Mais espaço', 'Recolha o menu lateral para ganhar espaço na tela. Clique de novo para expandir.'],
+            ['ajuda', 'Precisa de ajuda?', 'Fale com a equipe pelo WhatsApp: a mensagem já vai pronta. Para ver este tutorial de novo, use o botão "Como usar" no topo.'],
         ],
         'empresa' => [
             [null, 'Bem-vindo ao Gerador de Conteúdo', 'Em três passos você conta sobre a sua empresa, responde algumas perguntas e recebe os textos do seu site prontos, no tamanho certo de cada espaço. Vamos ver como funciona?'],
@@ -21,7 +22,7 @@
             ['empresa-salvar', 'Seguir', 'Continue para a próxima parte. Na última, o Gerador lê tudo e monta um resumo da empresa.'],
             ['empresa-resumo', 'Confira o resumo', 'É a base de todos os textos. Corrija o que não estiver certo e siga para as perguntas.'],
             ['empresa-google', 'Como procuram vocês no Google', 'O Gerador sugere o que as pessoas digitariam para achar cada página. Ajuste se quiser: essa busca entra no título principal da página.'],
-            ['ajuda', 'Precisa de ajuda?', 'Se travar em alguma parte, fale com a equipe da Alfama Web por este e-mail. Para ver este tutorial de novo, use o botão "Como usar" no topo.'],
+            ['ajuda', 'Precisa de ajuda?', 'Se travar em alguma parte, fale com a equipe da Alfama Web pelo WhatsApp: a mensagem já vai pronta. Para ver este tutorial de novo, use o botão "Como usar" no topo.'],
         ],
         'perguntas' => [
             ['perguntas-contador', 'Só o que o site precisa', 'O Gerador pergunta apenas o que não dá para inventar, como datas, nomes e links. Aqui você vê quantas perguntas faltam.'],

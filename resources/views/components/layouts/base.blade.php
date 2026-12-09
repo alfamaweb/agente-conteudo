@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $titulo ?? 'Gerador de Conteúdo' }} · Alfama Web</title>
+    <script>try { if (localStorage.getItem('menu') === 'recolhido') document.documentElement.dataset.menu = 'recolhido'; } catch {}</script>
     <x-recursos />
 </head>
 <body>

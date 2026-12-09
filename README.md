@@ -63,7 +63,11 @@ Preços por modelo (para o relatório de custo) ficam em `config/agente/precos.j
 
 ### Chave da IA por cliente
 
-Por padrão todos os clientes usam a chave das **Configurações da IA** (ou do `.env`, se a tela estiver vazia). Ao gerar o link em **Enviar para o cliente**, a equipe pode colar uma chave só daquele cliente (mesmo provedor e modelo). Ela fica guardada criptografada com a `APP_KEY`, nunca volta para a tela e passa a ser usada em tudo o que a IA faz para aquele cliente. O uso dela aparece na tela **Uso da IA**, mas não conta no orçamento nem no limite de pedidos da Alfama. "Voltar para a chave da Alfama" apaga a chave do cliente.
+Todos os clientes usam a mesma chave, a das **Configurações** (ou do `.env`, se a tela estiver vazia). A tela de **Enviar para o cliente** não pede chave. O código ainda aceita uma chave só de um cliente (`POST /p/{slug}/chave`, guardada criptografada com a `APP_KEY` e fora do orçamento da Alfama), caso isso volte a ser preciso.
+
+### Ajuda pelo WhatsApp
+
+Os botões **Ajuda** e **WhatsApp** (no topo, no menu lateral e na tela de entrada) abrem uma conversa com o número de `CONTATO_WHATSAPP` (padrão `557996879010`), já com a mensagem "Estou usando o Gerador de Conteúdo e estou com dificuldade" e o nome do cliente, quando a pessoa está dentro de um.
 
 ## Login com Google
 

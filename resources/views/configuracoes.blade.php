@@ -6,12 +6,12 @@
 <x-layouts.casca :menu="[]" titulo="Configurações da IA">
     <x-titulo :trilha="['Início', 'Configurações da IA']" apoio="Qual IA o Gerador usa, com qual chave e até quanto pode gastar. Vale para todos os clientes que não têm chave própria.">Configurações da IA</x-titulo>
     <div class="flex flex-wrap items-start gap-6"
-        x-data="{ ...@js($dados), chave: '', finalChave: @js($c['final_chave']), modelos: @js($cfg::MODELOS), msg: null, erro: null, pendente: false,
+        x-data="{ ...@js($dados), chave: '', finalChave: @js($c['final_chave']), confirmarRemocao: false, modelos: @js($cfg::MODELOS), msg: null, erro: null, pendente: false,
             get corpo() { return { opcao: this.opcao, modelo: this.modelo, chave: this.chave, tokens_mes: this.tokens_mes, pedidos_dia: this.pedidos_dia, plano_pago: this.plano_pago }; },
             trocar() { const m = this.modelos[this.opcao] || []; if (m.length && !m.includes(this.modelo)) this.modelo = m[0]; },
             async testar() { this.pendente = true; this.msg = this.erro = null; const r = await window.enviar('/configuracoes/testar', this.corpo); this.pendente = false; if (r.erro) this.erro = r.erro; else this.msg = r.mensagem; },
             async salvar() { this.pendente = true; this.msg = this.erro = null; const r = await window.enviar('/configuracoes', this.corpo); this.pendente = false; if (r.erro) this.erro = r.erro; else location.reload(); },
-            async remover() { this.pendente = true; this.msg = this.erro = null; const r = await window.enviar('/configuracoes/chave/remover'); this.pendente = false; if (r.erro) this.erro = r.erro; else location.reload(); } }">
+            async remover() { this.confirmarRemocao = false; this.pendente = true; this.msg = this.erro = null; const r = await window.enviar('/configuracoes/chave/remover'); this.pendente = false; if (r.erro) this.erro = r.erro; else location.reload(); } }">
         <x-card class="flex min-w-[480px] flex-1 flex-col gap-5">
             <h2 class="text-h5 font-medium text-texto">IA do Gerador</h2>
             <div>
@@ -30,8 +30,18 @@
                 <label for="chave" class="mb-2 block text-corpo font-medium text-texto">Chave da API</label>
                 <p x-show="finalChave" class="mb-2 flex items-center justify-between gap-2 text-legenda text-texto-2">
                     <span>Chave em uso termina em <span class="font-medium text-texto" x-text="finalChave"></span>{{ $c['origem'] === 'env' ? ' (do .env)' : '' }}.</span>
-                    @if ($c['origem'] === 'painel')<button type="button" class="font-medium text-erro underline" :disabled="pendente" @click="remover()">Remover</button>@endif
+                    @if ($c['origem'] === 'painel')<button type="button" x-show="!confirmarRemocao" class="font-medium text-erro underline" :disabled="pendente" @click="confirmarRemocao = true">Remover</button>@endif
                 </p>
+                @if ($c['chave_por'])
+                    <p class="mb-2 text-legenda text-texto-apoio">Salva por {{ $c['chave_por']['por'] ?? 'alguém da equipe' }} em {{ \Illuminate\Support\Carbon::parse($c['chave_por']['em'])->setTimezone('America/Sao_Paulo')->format('d/m/Y \à\s H:i') }}.</p>
+                @endif
+                <div x-show="confirmarRemocao" x-cloak class="mb-3 flex flex-col gap-3 rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}">
+                    <p>Remover a chave da IA? Ela vale para todos os clientes: sem ela, o Gerador volta a usar a chave do .env, se houver, ou para de escrever até alguém colar outra. A remoção fica registrada com o seu nome.</p>
+                    <div class="flex gap-2">
+                        <button type="button" class="{{ $bt::botao('perigo') }}" :disabled="pendente" @click="remover()">Sim, remover</button>
+                        <button type="button" class="{{ $bt::botao('secundario') }}" @click="confirmarRemocao = false">Cancelar</button>
+                    </div>
+                </div>
                 @if ($c['chave_ilegivel'])
                     <p class="mb-2 text-legenda text-erro">A chave salva não pode mais ser lida (a APP_KEY do servidor mudou). Cole a chave de novo.</p>
                 @endif

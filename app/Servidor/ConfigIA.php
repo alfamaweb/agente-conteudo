@@ -130,7 +130,20 @@ final class ConfigIA
             'plano_pago' => ($s['plano_pago'] ?? '0') === '1',
             'orcamento' => self::orcamento(),
             'registro' => DB::table('configuracoes_registro')->orderByDesc('id')->limit(10)->get()->all(),
+            'chave_por' => self::autoriaDaChave(),
         ];
+    }
+
+    /** Quem salvou a chave em uso e quando (só quando ela veio da tela). */
+    private static function autoriaDaChave(): ?array
+    {
+        try {
+            $l = DB::table('configuracoes')->where('nome', 'chave')->whereNotNull('valor')->first(['alterado_por', 'updated_at']);
+        } catch (QueryException) {
+            return null;
+        }
+
+        return $l ? ['por' => $l->alterado_por, 'em' => $l->updated_at] : null;
     }
 
     /** Converte o que veio da tela em valores salvos (provedor, base_url, modelo). */

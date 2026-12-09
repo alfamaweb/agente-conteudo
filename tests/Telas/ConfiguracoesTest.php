@@ -71,7 +71,7 @@ class ConfiguracoesTest extends TestCase
 
     public function test_chave_em_branco_mantem_a_atual_e_remover_volta_para_o_env(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['email' => 'quem@alfamaweb.com.br']));
         $this->iaResponde();
         $this->postJson('/configuracoes', ['opcao' => 'gemini', 'modelo' => 'gemini-flash-lite-latest', 'chave' => self::CHAVE])->assertOk();
         $this->postJson('/configuracoes', ['opcao' => 'gemini', 'modelo' => 'gemini-flash-latest', 'chave' => '', 'tokens_mes' => 0])->assertOk();
@@ -82,8 +82,11 @@ class ConfiguracoesTest extends TestCase
         $this->assertSame('Gerador conectado', Fabrica::aviso()['texto']);
 
         config(['agente.ia.api_key' => 'chave-do-env']);
+        $this->get('/configuracoes')->assertSee('Salva por quem@alfamaweb.com.br')->assertSee('Sim, remover');
         $this->postJson('/configuracoes/chave/remover')->assertOk();
         $this->assertSame('chave-do-env', ConfigIA::ia()['api_key']);
+        $this->assertSame('quem@alfamaweb.com.br', DB::table('configuracoes_registro')->orderByDesc('id')->value('por'));
+        $this->get('/configuracoes')->assertSee('Chave removida')->assertDontSee('Salva por');
         $this->assertGreaterThanOrEqual(3, DB::table('configuracoes_registro')->count());
     }
 

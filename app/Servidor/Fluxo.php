@@ -343,8 +343,11 @@ final class Fluxo
         $resultados = array_column(Edicoes::aplicar(Geracao::resultados($p), $edicoes), null, 'secaoId');
         $enviadas = Imagens::lista($p);
         $quantidades = self::base($p)['quantidades'] ?? [];
+        $palavras = self::palavrasChave($p);
+        $ctxSeo = ['base' => ['palavrasChave' => $palavras], 'campos' => array_values($porFkey)];
         $paginas = [];
         foreach ($schema['pages'] as $pg) {
+            $alvoSeo = Seo::alvo($ctxSeo, $pg['id']);
             $secoes = [];
             foreach ($pg['secoes'] as $i => $s) {
                 $id = $pg['id'].'.'.($i + 1);
@@ -392,6 +395,7 @@ final class Fluxo
                 $secoes[] = [
                     'id' => $id, 'nome' => $s['nome'], 'y' => $s['y'] ?? null, 'h' => $s['h'] ?? null, 'aprovada' => isset($aprovadas[$id]),
                     'status' => $r['status'], 'erro' => $r['erro'] ?? null, 'sugestoes' => $r['sugestoesImagem'], 'campos' => $campos,
+                    'busca' => $alvoSeo && in_array($alvoSeo, array_column($campos, 'ikey'), true) ? ['palavra' => $palavras[$pg['id']], 'ikey' => $alvoSeo] : null,
                 ];
             }
             if ($secoes) {

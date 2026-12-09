@@ -11,7 +11,11 @@
     $nomes = array_sum(array_map(fn ($c) => count($c['alertas']), $secao['campos']));
     $porque = collect($secao['campos'])->first(fn ($c) => $c['porque'] && stripos($c['porque'], 'demonstra') === false)['porque'] ?? collect($secao['campos'])->first(fn ($c) => $c['porque'])['porque'] ?? null;
     $editados = array_filter($secao['campos'], fn ($c) => $c['editado']);
+    $busca = $secao['busca'] ?? null;
+    $textoBusca = $busca ? (collect($secao['campos'])->firstWhere('ikey', $busca['ikey'])['texto'] ?? '') : '';
+    $noGoogle = $busca ? \App\Motor\Gerar\Seo::contem((string) $textoBusca, $busca['palavra']) : null;
     $metricas = [
+        ...($busca ? [['Aparecer no Google', $noGoogle ? "Usa \"{$busca['palavra']}\"" : "Falta \"{$busca['palavra']}\" no título", $noGoogle, $noGoogle ? 'Ótimo' : 'Revisar']] : []),
         ['Cabe no layout', $foraDoLimite ? "{$foraDoLimite} campo(s) fora do limite" : 'Todos os campos dentro do limite', $foraDoLimite === 0, $foraDoLimite ? 'Revisar' : 'Sim'],
         ['Dados conferidos', $inventados ? 'Há número ou contato que não foi informado' : 'Nenhum dado inventado', $inventados === 0, $inventados ? 'Revisar' : 'Ótimo'],
         ['Nomes para conferir', $nomes ? 'Confira os nomes próprios marcados' : 'Nada para conferir', $nomes === 0, $nomes ? (string) $nomes : 'Ok'],

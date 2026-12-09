@@ -62,7 +62,7 @@
                                 • Criado em {{ $p->created_at->setTimezone('America/Sao_Paulo')->format('d/m/Y') }}
                             </p>
                             <div class="h-1.5 w-[260px] max-w-full overflow-hidden rounded-[3px] bg-muted">
-                                <div class="h-full rounded-[3px] {{ $pronto ? 'bg-sucesso' : 'bg-primaria' }}" style="width: {{ $pronto ? 100 : $pct }}%"></div>
+                                <div class="encher h-full rounded-[3px] {{ $pronto ? 'bg-sucesso' : 'bg-primaria' }}" style="width: {{ $pronto ? 100 : $pct }}%"></div>
                             </div>
                         </div>
                         <x-link-botao :href="$href" :tipo="$p->etapa === 'textos' && ! $pronto ? 'primario' : 'secundario'" class="w-[205px]">

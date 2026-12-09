@@ -37,7 +37,7 @@
                         @php($chave = $m['mes']->format('Y-m'))
                         <a href="/uso?mes={{ $chave }}" class="flex items-center gap-3 rounded-ctl px-2 py-1.5 {{ $chave === $mesAtual ? 'bg-primaria-suave' : 'hover:bg-canvas' }}">
                             <span class="w-24 text-corpo text-texto-2">{{ ucfirst($m['mes']->locale('pt_BR')->translatedFormat('M/Y')) }}</span>
-                            <span class="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span class="block h-full rounded-full bg-primaria" style="width: {{ round($m['tokens'] / $maior * 100) }}%"></span></span>
+                            <span class="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span class="encher block h-full rounded-full bg-primaria" style="width: {{ round($m['tokens'] / $maior * 100) }}%"></span></span>
                             <span class="w-28 text-right text-corpo text-texto">{{ $n($m['tokens']) }}</span>
                         </a>
                     @endforeach

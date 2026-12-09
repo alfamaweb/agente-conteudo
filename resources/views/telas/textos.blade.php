@@ -37,7 +37,7 @@
                                     <p class="text-corpo font-medium" x-text="titulo"></p>
                                     <span class="text-pequeno font-medium text-primaria" x-text="`${pct}%`"></span>
                                 </div>
-                                <div class="h-2 overflow-hidden rounded-full bg-muted"><div class="h-full bg-primaria transition-all" :style="`width: ${pct}%`"></div></div>
+                                <div class="h-2 overflow-hidden rounded-full bg-muted"><div class="h-full bg-primaria transition-all duration-700 ease-out" :style="`width: ${pct}%`"></div></div>
                                 <p x-show="comErro > 0" class="mt-2 text-legenda text-erro" x-text="`${comErro} com erro`"></p>
                             </div>
                             <button type="button" x-show="!rodando && !tudoPronto" class="{{ $bt::botao() }}" @click="gerar()" x-text="prontas === 0 && e.estado === 'parado' ? 'Gerar o conteúdo' : 'Continuar'"></button>

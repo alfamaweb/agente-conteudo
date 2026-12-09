@@ -70,7 +70,7 @@
                         Pular esta página (o Gerador escreve só com o perfil)
                     </label>
                 </div>
-                <div x-show="!puladas.includes(paginas[passo][0])" class="flex flex-col gap-6">
+                <div x-show="!puladas.includes(paginas[passo][0])" class="surgir flex flex-col gap-6" x-init="$watch('passo', () => { $el.classList.remove('surgir'); void $el.offsetWidth; $el.classList.add('surgir') })">
                     <template x-for="q in daPagina()" :key="q.id">
                         <div class="border-t border-borda pt-5 first:border-0 first:pt-0" data-tutorial="perguntas-pergunta">
                             <p class="mb-3 text-corpo font-medium" x-text="q.texto"></p>

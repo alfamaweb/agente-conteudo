@@ -79,6 +79,19 @@ body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; }
 :focus-visible { outline: 2px solid var(--color-primaria); outline-offset: 2px; }
 [x-cloak] { display: none !important; }
 
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes encher { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.surgir { animation: surgir 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.encher { transform-origin: left; animation: encher 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@layer base {
+  a, button, input, select, textarea, label { transition-property: color, background-color, border-color, box-shadow, opacity; transition-duration: 0.18s; transition-timing-function: ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 @custom-variant recolhido (&:where([data-menu="recolhido"] *));
 
 @keyframes carregando-barra { from { transform: translateX(-100%); } to { transform: translateX(300%); } }

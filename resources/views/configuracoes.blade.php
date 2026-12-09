@@ -56,7 +56,7 @@
                         @if ($c['chave_por'])
                             <p class="mb-2 text-legenda text-texto-apoio">Salva por {{ $c['chave_por']['por'] ?? 'alguém da equipe' }} em {{ \Illuminate\Support\Carbon::parse($c['chave_por']['em'])->setTimezone('America/Sao_Paulo')->format('d/m/Y \à\s H:i') }}.</p>
                         @endif
-                        <div x-show="confirmarRemocao" x-cloak class="mb-3 flex flex-col gap-3 rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}">
+                        <div x-show="confirmarRemocao" x-cloak x-transition.opacity.duration.200ms class="mb-3 flex flex-col gap-3 rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}">
                             <p>Remover a chave da IA? Ela vale para todos os clientes: sem ela, o Gerador volta a usar a chave do .env, se houver, ou para de escrever até alguém colar outra. A remoção fica registrada com o seu nome.</p>
                             <div class="flex gap-2">
                                 <button type="button" class="{{ $bt::botao('perigo') }}" :disabled="pendente" @click="remover()">Sim, remover</button>

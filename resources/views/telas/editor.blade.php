@@ -249,7 +249,7 @@
     </aside>
 
     <template x-teleport="body">
-        <div x-show="lupa" x-cloak class="fixed inset-0 z-50 flex flex-col bg-black/80" @click="lupa = false" @keydown.escape.window="lupa = false" role="dialog" aria-modal="true">
+        <div x-show="lupa" x-cloak x-transition.opacity.duration.200ms class="fixed inset-0 z-50 flex flex-col bg-black/80" @click="lupa = false" @keydown.escape.window="lupa = false" role="dialog" aria-modal="true">
             <div class="flex items-center justify-between gap-4 px-6 py-3 text-white" @click.stop>
                 <span class="text-corpo font-medium">{{ $secao['nome'] }}</span>
                 <div class="flex items-center gap-2">

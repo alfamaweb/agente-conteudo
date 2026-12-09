@@ -23,7 +23,7 @@ function criar() {
     raiz.innerHTML = `
         <div data-t="fundo" style="position:fixed;inset:0;z-index:9998"></div>
         <div data-t="foco" style="position:fixed;z-index:9999;border-radius:10px;box-shadow:0 0 0 3px #0057fc,0 0 0 9999px rgba(15,23,42,.55);pointer-events:none;transition:all .2s ease"></div>
-        <div data-t="balao" style="position:fixed;z-index:10000;width:340px;max-width:calc(100vw - 32px);background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-family:inherit">
+        <div data-t="balao" style="transition:top .25s ease,left .25s ease;position:fixed;z-index:10000;width:340px;max-width:calc(100vw - 32px);background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-family:inherit">
             <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
                 <p data-t="titulo" style="margin:0;font-size:17px;font-weight:600;color:#212529"></p>
                 <button type="button" data-t="fechar" aria-label="Fechar tutorial" style="border:0;background:none;font-size:20px;line-height:1;color:#6b737b;cursor:pointer">×</button>
@@ -38,6 +38,7 @@ function criar() {
             </div>
         </div>`;
     document.body.appendChild(raiz);
+    raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
     raiz.querySelector('[data-t="fechar"]').onclick = fechar;
     raiz.querySelector('[data-t="fundo"]').onclick = fechar;
     raiz.querySelector('[data-t="voltar"]').onclick = () => ir(estado.i - 1);
@@ -95,7 +96,8 @@ function teclas(e) {
 
 function fechar() {
     if (!estado) return;
-    estado.raiz.remove();
+    const r = estado.raiz;
+    r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in' }).finished.then(() => r.remove(), () => r.remove());
     estado = null;
     removeEventListener('resize', posicionar);
     removeEventListener('scroll', posicionar, true);

@@ -73,19 +73,19 @@
                         <span class="text-corpo font-medium text-texto-2" x-text="'Parte ' + passo + ' de 3'">Parte 1 de 3</span>
                         <span class="flex gap-1.5">
                             @foreach ([1, 2, 3] as $n)
-                                <span class="h-1.5 w-14 rounded-[3px]" :class="passo >= {{ $n }} ? 'bg-primaria' : 'bg-muted'"></span>
+                                <span class="h-1.5 w-14 rounded-[3px] transition-colors duration-500" :class="passo >= {{ $n }} ? 'bg-primaria' : 'bg-muted'"></span>
                             @endforeach
                         </span>
                     </div>
                 </div>
                 @foreach ($passos as $n => [$titulo, $apoio])
-                    <div x-show="passo === {{ $n }}" @if ($n !== 1) x-cloak @endif class="flex flex-col items-center gap-2 text-center">
+                    <div x-show="passo === {{ $n }}" @if ($n !== 1) x-cloak @endif x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="flex flex-col items-center gap-2 text-center">
                         <h1 class="text-[32px] font-medium leading-[44px] tracking-[-0.32px] text-texto">{{ $titulo }}</h1>
                         <p class="text-botao font-normal text-texto-2">{{ $apoio }}</p>
                     </div>
                 @endforeach
 
-                <div x-show="passo === 1" class="{{ $cartao }}" data-tutorial="empresa-dados">
+                <div x-show="passo === 1" class="{{ $cartao }}" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" data-tutorial="empresa-dados">
                     <div class="flex flex-col gap-1.5">
                         <label for="nome" class="{{ $rotulo }}">Nome da empresa</label>
                         <input id="nome" name="nome" x-model="f.nome" placeholder="Ex.: Studio Arquitetura" class="{{ $campo }}">
@@ -117,7 +117,7 @@
                     </div>
                 </div>
 
-                <div x-show="passo === 2" x-cloak class="{{ $cartao }}">
+                <div x-show="passo === 2" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="{{ $cartao }}">
                     <div class="flex flex-col gap-1.5">
                         <label for="sobre" class="{{ $rotulo }}">Conte um pouco sobre a empresa</label>
                         <textarea id="sobre" name="sobre" rows="3" x-model="f.sobre" placeholder="Como começou, há quanto tempo existe, o que a torna especial." class="{{ $area }}"></textarea>
@@ -143,7 +143,7 @@
                     </div>
                 </div>
 
-                <div x-show="passo === 3" x-cloak class="{{ $cartao }}">
+                <div x-show="passo === 3" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="{{ $cartao }}">
                     <div class="flex flex-col gap-3" data-tutorial="empresa-tom">
                         <p class="{{ $rotulo }}">Tom de voz</p>
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -169,7 +169,7 @@
                                     <span :class="f.objetivo === @js($o) ? 'border-[5px] border-primaria' : 'border border-borda-campo'" class="size-4 shrink-0 rounded-full bg-surface peer-focus-visible:outline-2 peer-focus-visible:outline-primaria"></span>
                                     <span class="flex flex-col">
                                         <span class="text-grande font-medium text-texto">{{ $o }}</span>
-                                        <span x-show="f.objetivo === @js($o)" x-cloak class="text-legenda text-texto-2">{{ $desc }}</span>
+                                        <span x-show="f.objetivo === @js($o)" x-cloak x-transition.opacity.duration.250ms class="text-legenda text-texto-2">{{ $desc }}</span>
                                     </span>
                                 </label>
                             @endforeach
@@ -196,7 +196,7 @@
         </form>
 
         @if ($resumo !== null)
-            <form id="resumo" method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-show="passo === 4" @if ($inicio !== 4) x-cloak @endif
+            <form id="resumo" method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-show="passo === 4" @if ($inicio !== 4) x-cloak @endif x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                 class="mx-auto flex w-full max-w-[720px] flex-col gap-6"
                 x-data="{
                     texto: @js($resumo),

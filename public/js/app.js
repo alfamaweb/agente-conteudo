@@ -36,6 +36,9 @@ window.atualizarTela = async (url = location.href, empilhar = false) => {
         const atual = document.querySelector('main');
         if (!novo || !atual) throw new Error();
         atual.innerHTML = novo.innerHTML;
+        atual.classList.remove('surgir');
+        void atual.offsetWidth;
+        atual.classList.add('surgir');
         const barra = document.querySelector('[data-barra]');
         const barraNova = doc.querySelector('[data-barra]');
         if (barra && barraNova) barra.innerHTML = barraNova.innerHTML;

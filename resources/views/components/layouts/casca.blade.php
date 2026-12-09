@@ -8,7 +8,7 @@
 @endphp
 <x-layouts.base :titulo="$titulo">
 <div class="flex min-h-screen bg-canvas">
-    <aside class="sticky top-0 flex h-screen w-60 shrink-0 flex-col justify-between overflow-y-auto overflow-x-hidden bg-lateral p-8 transition-[width,padding] recolhido:w-[88px] recolhido:px-5">
+    <aside class="sticky top-0 flex h-screen w-60 shrink-0 flex-col justify-between overflow-y-auto overflow-x-hidden bg-lateral p-8 transition-[width,padding] duration-300 recolhido:w-[88px] recolhido:px-5">
         <div class="flex flex-col gap-6">
             <a @if (! $cliente) href="/" @endif class="flex items-center gap-2">
                 <span class="flex size-[46px] shrink-0 items-center justify-center rounded-[10px] bg-[#0057fc]"><x-icone nome="glyph" :tamanho="26" /></span>
@@ -30,7 +30,7 @@
                         </span>
                         @if ($projeto['partes'])
                             <span class="flex flex-col gap-1.5">
-                                <span class="h-1 w-full overflow-hidden rounded-full bg-lateral"><span class="block h-full rounded-full bg-sucesso" style="width: {{ round($projeto['aprovadas'] / $projeto['partes'] * 100) }}%"></span></span>
+                                <span class="h-1 w-full overflow-hidden rounded-full bg-lateral"><span class="encher block h-full rounded-full bg-sucesso" style="width: {{ round($projeto['aprovadas'] / $projeto['partes'] * 100) }}%"></span></span>
                                 <span class="text-sobrelinha text-lateral-apoio">{{ $projeto['aprovadas'] }} de {{ $projeto['partes'] }} partes aprovadas</span>
                             </span>
                         @endif
@@ -118,7 +118,7 @@
                         {{ $usuario->name }}
                         <x-icone nome="icon-chevron-down" />
                     </button>
-                    <div x-show="aberto" x-cloak class="absolute right-0 top-12 z-20 flex w-64 flex-col rounded-ctl border border-borda bg-surface p-2 shadow-[0px_6px_12px_0px_rgba(85,94,102,0.12)]">
+                    <div x-show="aberto" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-1 scale-95" class="absolute right-0 top-12 z-20 origin-top-right flex w-64 flex-col rounded-ctl border border-borda bg-surface p-2 shadow-[0px_6px_12px_0px_rgba(85,94,102,0.12)]">
                         <span class="truncate px-3 py-2 text-legenda text-texto-2">{{ $usuario->email }}</span>
                         <form method="post" action="/sair">
                             @csrf
@@ -129,7 +129,7 @@
             @endif
         </header>
         {{ $barra }}
-        <main class="flex flex-1 flex-col px-8 pb-6 pt-4">{{ $slot }}</main>
+        <main class="surgir flex flex-1 flex-col px-8 pb-6 pt-4">{{ $slot }}</main>
     </div>
 </div>
 </x-layouts.base>

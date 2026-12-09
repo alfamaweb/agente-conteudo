@@ -19,10 +19,20 @@ final class ConfigIA
 {
     public const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
 
+    /** Endereços fixos: pela tela só dá para escolher provedores desta lista. Endereço diferente, só pelo .env (infra). */
+    public const URLS = [
+        'gemini' => self::GEMINI_URL,
+        'openai' => 'https://api.openai.com/v1/',
+        'openrouter' => 'https://openrouter.ai/api/v1/',
+        'groq' => 'https://api.groq.com/openai/v1/',
+    ];
+
     public const OPCOES = [
         'gemini' => 'Gemini (Google)',
         'claude' => 'Claude (Anthropic)',
-        'outro' => 'Outro compatível com OpenAI',
+        'openai' => 'OpenAI',
+        'openrouter' => 'OpenRouter',
+        'groq' => 'Groq',
         'demo' => 'Demonstração (sem IA)',
     ];
 
@@ -56,7 +66,7 @@ final class ConfigIA
         return match ($provedor) {
             'anthropic' => 'claude',
             'demo' => 'demo',
-            default => rtrim((string) $baseUrl, '/') === rtrim(self::GEMINI_URL, '/') ? 'gemini' : 'outro',
+            default => array_search(rtrim((string) $baseUrl, '/').'/', self::URLS, true) ?: 'env',
         };
     }
 
@@ -124,13 +134,12 @@ final class ConfigIA
     }
 
     /** Converte o que veio da tela em valores salvos (provedor, base_url, modelo). */
-    public static function deOpcao(string $opcao, ?string $baseUrl, ?string $modelo): array
+    public static function deOpcao(string $opcao, ?string $modelo): array
     {
-        return match ($opcao) {
-            'gemini' => ['provedor' => 'openai-compat', 'base_url' => self::GEMINI_URL, 'modelo' => $modelo],
-            'claude' => ['provedor' => 'anthropic', 'base_url' => null, 'modelo' => $modelo],
-            'outro' => ['provedor' => 'openai-compat', 'base_url' => $baseUrl, 'modelo' => $modelo],
-            'demo' => ['provedor' => 'demo', 'base_url' => null, 'modelo' => null],
+        return match (true) {
+            isset(self::URLS[$opcao]) => ['provedor' => 'openai-compat', 'base_url' => self::URLS[$opcao], 'modelo' => $modelo],
+            $opcao === 'claude' => ['provedor' => 'anthropic', 'base_url' => null, 'modelo' => $modelo],
+            $opcao === 'demo' => ['provedor' => 'demo', 'base_url' => null, 'modelo' => null],
             default => throw new \DomainException('Escolha um provedor da lista.'),
         };
     }
@@ -175,7 +184,7 @@ final class ConfigIA
         $mudancas = [];
         $opcao = self::opcaoDe($valores['provedor'], $valores['base_url']);
         if ($opcao !== $atual['opcao'] || $valores['modelo'] !== $atual['modelo']) {
-            $mudancas[] = 'IA: '.self::OPCOES[$opcao].($valores['modelo'] ? " · {$valores['modelo']}" : '');
+            $mudancas[] = 'IA: '.(self::OPCOES[$opcao] ?? 'provedor do .env').($valores['modelo'] ? " · {$valores['modelo']}" : '');
         }
         if (($antes['chave'] ?? null) !== $valores['chave'] && $valores['chave']) {
             $mudancas[] = 'Chave trocada (termina em …'.substr($valores['chave'], -4).')';

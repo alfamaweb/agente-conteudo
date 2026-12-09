@@ -1,13 +1,13 @@
 @php
     $bt = \App\View\Ui::class;
     $cfg = \App\Servidor\ConfigIA::class;
-    $dados = ['opcao' => $c['opcao'], 'base_url' => $c['base_url'] ?? '', 'modelo' => $c['modelo'] ?? '', 'tokens_mes' => $c['orcamento']['tokens_mes'], 'pedidos_dia' => $c['orcamento']['pedidos_dia'], 'plano_pago' => $c['plano_pago']];
+    $dados = ['opcao' => isset($cfg::OPCOES[$c['opcao']]) ? $c['opcao'] : 'gemini', 'modelo' => $c['modelo'] ?? '', 'tokens_mes' => $c['orcamento']['tokens_mes'], 'pedidos_dia' => $c['orcamento']['pedidos_dia'], 'plano_pago' => $c['plano_pago']];
 @endphp
 <x-layouts.casca :menu="[]" titulo="Configurações da IA">
     <x-titulo :trilha="['Início', 'Configurações da IA']" apoio="Qual IA o Gerador usa, com qual chave e até quanto pode gastar. Vale para todos os clientes que não têm chave própria.">Configurações da IA</x-titulo>
     <div class="flex flex-wrap items-start gap-6"
         x-data="{ ...@js($dados), chave: '', finalChave: @js($c['final_chave']), modelos: @js($cfg::MODELOS), msg: null, erro: null, pendente: false,
-            get corpo() { return { opcao: this.opcao, base_url: this.base_url, modelo: this.modelo, chave: this.chave, tokens_mes: this.tokens_mes, pedidos_dia: this.pedidos_dia, plano_pago: this.plano_pago }; },
+            get corpo() { return { opcao: this.opcao, modelo: this.modelo, chave: this.chave, tokens_mes: this.tokens_mes, pedidos_dia: this.pedidos_dia, plano_pago: this.plano_pago }; },
             trocar() { const m = this.modelos[this.opcao] || []; if (m.length && !m.includes(this.modelo)) this.modelo = m[0]; },
             async testar() { this.pendente = true; this.msg = this.erro = null; const r = await window.enviar('/configuracoes/testar', this.corpo); this.pendente = false; if (r.erro) this.erro = r.erro; else this.msg = r.mensagem; },
             async salvar() { this.pendente = true; this.msg = this.erro = null; const r = await window.enviar('/configuracoes', this.corpo); this.pendente = false; if (r.erro) this.erro = r.erro; else location.reload(); },
@@ -19,10 +19,6 @@
                 <select id="opcao" x-model="opcao" @change="trocar()" class="{{ $bt::ENTRADA }}">
                     @foreach ($cfg::OPCOES as $valor => $nome)<option value="{{ $valor }}">{{ $nome }}</option>@endforeach
                 </select>
-            </div>
-            <div x-show="opcao === 'outro'" x-cloak>
-                <label for="base_url" class="mb-2 block text-corpo font-medium text-texto">Endereço da API</label>
-                <input id="base_url" x-model="base_url" placeholder="https://…/v1/" class="{{ $bt::ENTRADA }}">
             </div>
             <div x-show="opcao !== 'demo'">
                 <label for="modelo" class="mb-2 block text-corpo font-medium text-texto">Modelo</label>
@@ -67,7 +63,7 @@
         <div class="flex w-[360px] flex-col gap-6">
             <x-card class="flex flex-col gap-3">
                 <h2 class="text-h5 font-medium text-texto">Em uso agora</h2>
-                <p class="text-corpo text-texto-2">{{ $cfg::OPCOES[$c['opcao']] }}@if ($c['opcao'] !== 'demo' && $c['modelo']) · {{ $c['modelo'] }}@endif</p>
+                <p class="text-corpo text-texto-2">{{ $cfg::OPCOES[$c['opcao']] ?? 'Provedor definido no .env' }}@if ($c['opcao'] !== 'demo' && $c['modelo']) · {{ $c['modelo'] }}@endif</p>
                 <p class="text-legenda text-texto-apoio">{{ $c['origem'] === 'painel' ? 'Definido nesta tela.' : 'Vindo do .env do servidor. Ao salvar aqui, esta tela passa a valer.' }}</p>
                 @if ($c['opcao'] === 'gemini' && ! $c['plano_pago'])
                     <x-aviso tom="laranja">Plano gratuito: só para testes, sem dados reais de clientes.</x-aviso>

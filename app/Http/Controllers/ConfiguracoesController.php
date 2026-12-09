@@ -16,7 +16,7 @@ class ConfiguracoesController
 
     private function valores(Request $r): array
     {
-        return ConfigIA::deOpcao((string) $r->input('opcao'), trim((string) $r->input('base_url')) ?: null, trim((string) $r->input('modelo')) ?: null);
+        return ConfigIA::deOpcao((string) $r->input('opcao'), trim((string) $r->input('modelo')) ?: null);
     }
 
     private function json(callable $fn): JsonResponse

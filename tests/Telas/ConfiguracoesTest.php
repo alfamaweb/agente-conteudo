@@ -92,7 +92,13 @@ class ConfiguracoesTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->postJson('/configuracoes', ['opcao' => 'demo'])->assertOk();
         $this->assertSame('demo', Fabrica::provedorAtivo());
-        $this->postJson('/configuracoes', ['opcao' => 'outro', 'base_url' => 'nao-e-url', 'modelo' => 'x', 'chave' => self::CHAVE])->assertStatus(422);
+        $this->postJson('/configuracoes', ['opcao' => 'outro', 'base_url' => 'https://servidor-qualquer.test/v1/', 'modelo' => 'x', 'chave' => self::CHAVE])
+            ->assertStatus(422)->assertJsonPath('erro', 'Escolha um provedor da lista.');
         $this->postJson('/configuracoes', ['opcao' => 'qualquer'])->assertStatus(422);
+
+        $this->iaResponde();
+        $this->postJson('/configuracoes', ['opcao' => 'gemini', 'base_url' => 'https://servidor-qualquer.test/v1/', 'modelo' => 'gemini-flash-lite-latest', 'chave' => self::CHAVE])->assertOk();
+        $this->assertSame(ConfigIA::GEMINI_URL, ConfigIA::ia()['base_url']);
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'servidor-qualquer'));
     }
 }

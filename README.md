@@ -45,7 +45,9 @@ Sem o `queue:work` rodando, a geração não começa e a tela avisa depois de al
 
 ## Provedor de IA
 
-O jeito normal é pela tela **Configurações da IA** (menu da equipe): qualquer pessoa da equipe escolhe o provedor (Gemini, Claude ou outro compatível com OpenAI), o modelo e a chave, e define o orçamento de tokens por mês e o limite de pedidos por dia. Antes de salvar, o Gerador faz um pedido curto à IA; se a chave ou o modelo não funcionarem, nada muda. A chave fica criptografada no banco (tabela `configuracoes`), a tela mostra só o final dela e cada troca fica registrada com quem fez.
+O jeito normal é pela tela **Configurações da IA** (menu da equipe): qualquer pessoa da equipe escolhe o provedor numa lista fechada (Gemini, Claude, OpenAI, OpenRouter ou Groq), o modelo e a chave, e define o orçamento de tokens por mês e o limite de pedidos por dia. Antes de salvar, o Gerador faz um pedido curto à IA; se a chave ou o modelo não funcionarem, nada muda. A chave fica criptografada no banco (tabela `configuracoes`), a tela mostra só o final dela e cada troca fica registrada com quem fez.
+
+A tela não aceita endereço de API digitado: assim ninguém consegue, por engano ou com uma conta invadida, mandar os dados dos clientes para um servidor desconhecido. Um provedor fora da lista só entra pelo `.env` (feito pela infra) ou incluindo o endereço em `ConfigIA::URLS`.
 
 O que está salvo na tela vale mais que o `.env`. Enquanto a tela estiver vazia, vale o `.env`:
 

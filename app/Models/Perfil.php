@@ -13,4 +13,6 @@ class Perfil extends Model
     protected $primaryKey = 'projeto_id';
 
     public $incrementing = false;
+
+    protected $casts = ['palavras_chave' => 'array'];
 }

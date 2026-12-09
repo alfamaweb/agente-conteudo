@@ -16,6 +16,7 @@ Regras que não podem falhar:
 5. Não repita frases das seções já escritas.
 6. Sem termos técnicos (nada de "hero", "CTA", "SEO").
 7. Em "porque", explique em uma frase curta por que escreveu assim, para o dono da empresa entender.
+8. Quando a empresa atende uma cidade ou região, cite-a de forma natural nos títulos e textos principais, sem repetir em todos os campos.
 Responda só com o JSON pedido.
 TXT;
 
@@ -25,7 +26,7 @@ TXT;
     }
 
     /**
-     * @param  array  $p  pagina{nome,lead?}, secao, contexto[{pergunta,resposta}], fatos[{nome,valor}], itens[{ikey,campo}], imagens[{ikey,campo}], paginasValidas, jaEscrito
+     * @param  array  $p  pagina{nome,lead?}, secao, contexto[{pergunta,resposta}], fatos[{nome,valor}], itens[{ikey,campo}], imagens[{ikey,campo}], paginasValidas, jaEscrito, palavraChave{ikey,busca,regiao}?
      */
     public static function secao(array $p): string
     {
@@ -60,6 +61,11 @@ TXT;
                 $l[] = "- chave {$i['ikey']} | {$i['campo']['campo']['n']}";
             }
         }
+        if (! empty($p['palavraChave'])) {
+            $k = $p['palavraChave'];
+            array_push($l, '', "Como as pessoas procuram esta página no Google: \"{$k['busca']}\".",
+                "Use essa busca de forma natural no campo chave {$k['ikey']} (pode flexionar as palavras) e, se couber, no primeiro texto da seção. Não repita a busca nos outros campos.");
+        }
         if ($p['jaEscrito']) {
             array_push($l, '', 'Já escrito em outras seções (não repita):');
             foreach ($p['jaEscrito'] as $t) {
@@ -74,8 +80,9 @@ TXT;
     public static function correcao(array $itens): string
     {
         return implode("\n", [
-            'Estes textos ficaram fora do limite de caracteres. Reescreva só eles, mantendo o sentido e as regras:',
-            ...array_map(fn ($i) => "- chave {$i['ikey']} | {$i['campo']['campo']['n']} | tem {$i['n']} caracteres, precisa ficar entre {$i['campo']['campo']['min']} e {$i['campo']['campo']['max']} | texto atual: \"{$i['texto']}\"", $itens),
+            'Estes textos precisam de ajuste. Reescreva só eles, mantendo o sentido e as regras:',
+            ...array_map(fn ($i) => "- chave {$i['ikey']} | {$i['campo']['campo']['n']} | tem {$i['n']} caracteres, precisa ficar entre {$i['campo']['campo']['min']} e {$i['campo']['campo']['max']}"
+                .(isset($i['busca']) ? " | precisa conter a busca \"{$i['busca']}\" de forma natural" : '')." | texto atual: \"{$i['texto']}\"", $itens),
         ]);
     }
 }

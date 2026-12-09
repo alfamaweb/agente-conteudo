@@ -30,7 +30,7 @@ Route::get('/c/{slug}/entrar', [P::class, 'entrar']);
 foreach (['p' => ['auth'], 'c' => [AcessoCliente::class]] as $base => $middleware) {
     Route::prefix("{$base}/{slug}")->middleware($middleware)->group(function () use ($base) {
         $rotas = [
-            ['get', 'empresa', 'empresa'], ['post', 'empresa', 'salvarPerfil'], ['post', 'resumo', 'salvarResumo'],
+            ['get', 'empresa', 'empresa'], ['post', 'empresa', 'salvarPerfil'], ['post', 'resumo', 'salvarResumo'], ['post', 'palavras/sugerir', 'sugerirPalavras'],
             ['get', 'perguntas', 'perguntas'], ['post', 'perguntas', 'salvarRespostas'], ['post', 'perguntas/refazer', 'refazerPerguntas'], ['get', 'perguntas/estado', 'estadoPerguntas'],
             ['get', 'textos', 'textos'], ['post', 'gerar', 'gerar'], ['get', 'estado', 'estado'],
             ['post', 'editar', 'editar'], ['post', 'desfazer', 'desfazer'], ['post', 'ajustar', 'ajustar'], ['post', 'aprovar', 'aprovar'],
@@ -40,7 +40,7 @@ foreach (['p' => ['auth'], 'c' => [AcessoCliente::class]] as $base => $middlewar
         $rotas = array_merge($rotas, $base === 'p'
             ? [['get', 'baixar/{arquivo}', 'baixar'], ['post', 'convite', 'convite'], ['post', 'chave', 'chave'], ['post', 'versoes/liberar', 'liberarVersoes'], ['get', 'campos', 'campos'], ['post', 'campos', 'salvarCampos']]
             : [['post', 'enviar', 'enviarParaAlfama']]);
-        $usaIA = ['refazerPerguntas', 'gerar', 'ajustar'];
+        $usaIA = ['refazerPerguntas', 'gerar', 'ajustar', 'sugerirPalavras'];
         foreach ($rotas as [$metodo, $uri, $acao]) {
             $rota = Route::$metodo($uri, [P::class, $acao]);
             if ($base === 'c' && in_array($acao, $usaIA, true)) {

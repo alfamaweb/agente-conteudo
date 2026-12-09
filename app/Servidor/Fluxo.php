@@ -8,6 +8,7 @@ use App\Models\Pergunta;
 use App\Models\Projeto;
 use App\Models\Resposta;
 use App\Motor\Base\Perfil;
+use App\Motor\Gerar\Seo;
 use App\Motor\Classificar\Classificar;
 use App\Motor\Exportar\Docx;
 use App\Motor\Exportar\Exportar;
@@ -80,6 +81,17 @@ final class Fluxo
         PerfilSalvo::updateOrCreate(['projeto_id' => $p->id], $limpo);
     }
 
+    /** @return array<string, string> paginaId => busca no Google */
+    public static function palavrasChave(Projeto $p): array
+    {
+        return (array) ($p->perfil()->first()?->palavras_chave ?? []);
+    }
+
+    public static function salvarPalavrasChave(Projeto $p, array $palavras): void
+    {
+        $p->perfil()->first()?->update(['palavras_chave' => Seo::limpar($palavras, $p->schema())]);
+    }
+
     public static function resumo(Projeto $p, ClienteIA $ia): string
     {
         $perfil = self::perfil($p) ?? throw new \RuntimeException('Preencha o cadastro da empresa primeiro.');
@@ -144,6 +156,7 @@ final class Fluxo
         return [
             'perfil' => $perfil, 'contexto' => $r->contexto, 'fatos' => $r->fatos, 'enviarDepois' => $r->enviar_depois,
             'quantidades' => self::ligarQuantidades($p->schema(), (array) $r->quantidades), 'paginasPuladas' => $r->paginas_puladas,
+            'palavrasChave' => self::palavrasChave($p),
         ];
     }
 

@@ -52,6 +52,7 @@ final class Demo implements ClienteIA
             'secao' => $this->secao($u),
             'corrigir' => $this->corrigir($u),
             'ajustar' => $this->ajustar($u),
+            'palavras' => $this->palavras($u),
             'resumo' => ['resumo' => 'Resumo de demonstração: a empresa atende o seu público com cuidado e atenção.'],
             default => throw new \RuntimeException("provedor demo não conhece o pedido \"{$p->tipo}\""),
         };
@@ -87,8 +88,9 @@ final class Demo implements ClienteIA
     {
         $paginas = preg_match('/Páginas do site \(para o destino dos botões\): (.+)/u', $u, $m) ? explode(', ', $m[1]) : [];
         preg_match_all('/^- chave (\S+) \| ([^|]+) \| mínimo (\d+) e máximo (\d+) caracteres(.*)$/mu', $u, $ms, PREG_SET_ORDER);
+        $busca = preg_match('/procuram esta página no Google: "([^"]+)"\.\nUse essa busca de forma natural no campo chave (\S+) /u', $u, $b) ? [$b[2] => $b[1]] : [];
         $campos = array_map(fn ($m) => [
-            'chave' => $m[1], 'texto' => self::textoDeTamanho((int) $m[3], (int) $m[4], $m[2]),
+            'chave' => $m[1], 'texto' => self::textoDeTamanho((int) $m[3], (int) $m[4], $busca[$m[1]] ?? $m[2]),
             'destino' => str_contains($m[5], '| botão:') ? ($paginas[0] ?? '') : '',
             'porque' => 'Texto de demonstração, sem uso de IA.',
         ], $ms);
@@ -97,6 +99,16 @@ final class Demo implements ClienteIA
         preg_match_all('/^- chave (\S+) \|/mu', $bloco, $im);
 
         return ['campos' => $campos, 'sugestoesImagem' => array_map(fn ($k) => ['chave' => $k, 'sugestao' => 'Foto ilustrativa com pessoas trabalhando (demonstração).'], $im[1])];
+    }
+
+    private function palavras(string $u): array
+    {
+        preg_match('/Ramo: (.*)/u', $u, $r);
+        preg_match('/Região: (.*)/u', $u, $g);
+        preg_match_all('/^- (\S+) \| ([^|]+) \|/mu', $u, $ms, PREG_SET_ORDER);
+        $regiao = mb_strtolower(trim(explode('/', $g[1] ?? '')[0]));
+
+        return ['paginas' => array_map(fn ($m) => ['pagina' => $m[1], 'busca' => trim(mb_strtolower(trim($m[2])).' '.mb_strtolower(trim($r[1] ?? '')).($regiao ? " {$regiao}" : ''))], $ms)];
     }
 
     private function corrigir(string $u): array

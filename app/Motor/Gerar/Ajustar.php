@@ -45,13 +45,14 @@ final class Ajustar
             "Limite: mínimo {$f['min']} e máximo {$f['max']} caracteres.",
             "Texto atual: \"{$textoAtual}\"",
             self::instrucao($pedido, mb_strlen($textoAtual), (int) ($f['min'] ?? 0)),
+            ...(($busca = Seo::palavraDoItem($ctx, $campo, $atual['ikey'])) ? ["Mantenha a busca \"{$busca}\" no texto, de forma natural."] : []),
         ]);
         $r = $ia->gerarJSON(new Pedido('ajustar', Prompts::REGRAS_REDACAO, $usuario,
             Esquema::obj(['texto' => Esquema::str(), 'porque' => Esquema::str()]), "Sobre a empresa:\n".Perfil::texto($ctx['base']['perfil'])));
         $texto = trim($r['dados']['texto']);
         $id = Chaves::secaoId($campo);
         $avaliado = Secao::avaliarTexto($campo, $atual['ikey'], $texto, $atual['destino'] ?? null, $r['dados']['porque'],
-            Secao::fontes($ctx), Chaves::paginasDoSite($ctx['schema']), Secao::itensDaSecao($ctx, $id));
+            Secao::fontes($ctx), Chaves::paginasDoSite($ctx['schema']), Secao::itensDaSecao($ctx, $id), Seo::palavraDoItem($ctx, $campo, $atual['ikey']));
         if ($pedido === 'outra_versao' && $texto === $textoAtual) {
             $avaliado['situacao'] = ['tipo' => 'revisar', 'motivo' => 'o agente repetiu o texto'];
         }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\AcessoCliente;
 use App\Motor\Base\Perfil;
 use App\Motor\Gerar\Ajustar;
+use App\Motor\Gerar\Seo;
 use App\Motor\IA\Fabrica;
 use App\Motor\Mapa\Chaves;
 use App\Motor\Validar\Validar;
@@ -68,7 +69,8 @@ class ProjetoController
             }
         }
 
-        return view('telas.empresa', ['p' => $p, 'base' => $this->base($r), 'perfil' => $perfil ?? array_fill_keys(Perfil::CAMPOS, ''), 'temPerfil' => (bool) $perfil, 'resumo' => $resumo, 'erro' => $erro, 'trilha' => $this->trilha($r, $p, 'Sua empresa')]);
+        return view('telas.empresa', ['p' => $p, 'base' => $this->base($r), 'perfil' => $perfil ?? array_fill_keys(Perfil::CAMPOS, ''), 'temPerfil' => (bool) $perfil, 'resumo' => $resumo, 'erro' => $erro, 'trilha' => $this->trilha($r, $p, 'Sua empresa'),
+            'paginas' => Seo::paginas($p->schema()), 'palavras' => $perfil ? Fluxo::palavrasChave($p) : []]);
     }
 
     public function salvarPerfil(Request $r, string $slug)
@@ -89,6 +91,16 @@ class ProjetoController
         return redirect("/{$this->base($r)}/{$slug}/empresa#resumo");
     }
 
+    public function sugerirPalavras(Request $r, string $slug)
+    {
+        return $this->json(function () use ($slug) {
+            $p = $this->projeto($slug);
+            $perfil = Fluxo::perfil($p) ?? throw new \RuntimeException('Preencha o cadastro da empresa primeiro.');
+
+            return ['palavras' => Seo::sugerir($perfil, $p->schema(), Fabrica::doAmbiente())['palavras']];
+        });
+    }
+
     public function salvarResumo(Request $r, string $slug)
     {
         $p = $this->projeto($slug);
@@ -97,6 +109,7 @@ class ProjetoController
             return back()->with('erro', 'O resumo não pode ficar vazio.');
         }
         Fluxo::salvarResumo($p, $texto);
+        Fluxo::salvarPalavrasChave($p, (array) $r->input('palavras', []));
         if ($p->etapa === 'empresa') {
             $p->definirEtapa('perguntas');
         }

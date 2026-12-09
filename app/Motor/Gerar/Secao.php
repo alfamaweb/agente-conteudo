@@ -72,6 +72,10 @@ final class Secao
             'enviarDepois' => $depois,
             'campos' => array_map(fn ($c) => ['fkey' => $c['fkey'], 'classificacao' => $c['classificacao'], 'campo' => $c['campo']], $cs),
         ];
+        $alvo = Seo::alvo($ctx, $paginaId);
+        if ($alvo && str_starts_with($alvo, $prefixo)) {
+            $dados['palavraChave'] = [$alvo, $ctx['base']['palavrasChave'][$paginaId]];
+        }
 
         return hash('sha256', Json::texto($dados, false));
     }
@@ -87,7 +91,7 @@ final class Secao
     }
 
     /** Validação de um texto gerado (tamanho → destino → invenção → vazamento), igual na geração e nos ajustes. */
-    public static function avaliarTexto(array $campo, string $ikey, string $texto, ?string $destino, ?string $porque, array $fontes, array $nomesPaginas, int $itensNaSecao): array
+    public static function avaliarTexto(array $campo, string $ikey, string $texto, ?string $destino, ?string $porque, array $fontes, array $nomesPaginas, int $itensNaSecao, ?string $palavraChave = null): array
     {
         $f = $campo['campo'];
         $motivos = [];
@@ -110,6 +114,9 @@ final class Secao
         }
         if (Validar::vazouExemplo($texto, $f['ex'] ?? null)) {
             $motivos[] = 'texto copiado do exemplo do mapa';
+        }
+        if ($palavraChave && ! Seo::contem($texto, $palavraChave)) {
+            $motivos[] = Seo::motivo($palavraChave);
         }
         $r = ['ikey' => $ikey, 'fkey' => $campo['fkey'], 'texto' => $texto, 'porque' => $porque];
         if ($destino !== null) {
@@ -219,11 +226,14 @@ final class Secao
             return $resultado('pronta');
         }
 
+        $alvoSeo = Seo::alvo($ctx, $pagina['id']);
+        $palavra = $alvoSeo && isset(array_flip(array_column($paraIA, 'ikey'))[$alvoSeo]) ? $b['palavrasChave'][$pagina['id']] : null;
         $pedido = Prompts::secao([
             'pagina' => $pagina, 'secao' => $secao['nome'],
             'contexto' => $paginaPulada ? [] : array_values(array_filter($b['contexto'], fn ($c) => $c['paginaId'] === $pagina['id'] && trim($c['resposta']) !== '')),
             'fatos' => $fatosDaSecao, 'itens' => $paraIA, 'imagens' => $imagens,
             'paginasValidas' => Chaves::paginasDoSite($ctx['schema']), 'jaEscrito' => $ctx['jaEscrito'],
+            'palavraChave' => $palavra ? ['ikey' => $alvoSeo, 'busca' => $palavra, 'regiao' => $b['perfil']['regiao'] ?? ''] : null,
         ]);
         $sistemaContexto = "Sobre a empresa:\n".(! empty($b['perfil']['resumo']) ? $b['perfil']['resumo']."\n\n" : '').Perfil::texto($b['perfil']);
         $chamar = function (string $tipo, string $usuario, array $esquema) use ($ia, $cfg, $sistemaContexto, &$uso) {
@@ -281,8 +291,9 @@ final class Secao
                     continue;
                 }
                 $v = Validar::tamanho($textos[$i['ikey']], (int) $i['campo']['campo']['min'], (int) $i['campo']['campo']['max']);
-                if (! $v['ok']) {
-                    $fora[] = $i + ['texto' => $textos[$i['ikey']], 'n' => $v['n']];
+                $semBusca = $palavra && $i['ikey'] === $alvoSeo && ! Seo::contem($textos[$i['ikey']], $palavra);
+                if (! $v['ok'] || $semBusca) {
+                    $fora[] = $i + ['texto' => $textos[$i['ikey']], 'n' => $v['n']] + ($semBusca ? ['busca' => $palavra] : []);
                 }
             }
             if (! $fora) {
@@ -316,7 +327,7 @@ final class Secao
             if ($campo['campo']['k'] === 'B') {
                 $destino = $campo['destinoFato'] ? ($paginaPulada ? '' : trim((string) ($b['fatos']["{$ikey}.u"] ?? ''))) : trim((string) ($escrito['destino'] ?? ''));
             }
-            $saida[$ikey] = self::avaliarTexto($campo, $ikey, $textos[$ikey], $destino, $escrito['porque'], $fontes, $nomesPaginas, $itensNaSecao);
+            $saida[$ikey] = self::avaliarTexto($campo, $ikey, $textos[$ikey], $destino, $escrito['porque'], $fontes, $nomesPaginas, $itensNaSecao, $ikey === $alvoSeo ? $palavra : null);
         }
 
         return $resultado('pronta', $sugestoes);

@@ -6,6 +6,7 @@ use App\Models\Aprovacao;
 use App\Models\Edicao;
 use App\Models\Projeto;
 use App\Motor\Gerar\Secao;
+use App\Motor\Gerar\Seo;
 use App\Motor\Mapa\Chaves;
 
 /** Edições e ajustes ficam por cima do texto gerado e nunca são apagados ao gerar de novo. Também guarda as aprovações. */
@@ -40,7 +41,7 @@ final class Edicoes
         $texto = trim($e['texto']);
         $destino = $e['destino'] ?? null;
         $av = Secao::avaliarTexto($campo, $ikey, $texto, $destino, $e['porque'] ?? null, Secao::fontes($ctx),
-            Chaves::paginasDoSite($ctx['schema']), Secao::itensDaSecao($ctx, $id));
+            Chaves::paginasDoSite($ctx['schema']), Secao::itensDaSecao($ctx, $id), Seo::palavraDoItem($ctx, $campo, $ikey));
         Edicao::updateOrCreate(['projeto_id' => $p->id, 'ikey' => $ikey], [
             'texto' => $texto, 'destino' => $destino, 'origem' => $e['origem'], 'porque' => $e['porque'] ?? null,
             'situacao' => $av['situacao'], 'alertas' => $av['alertas'],

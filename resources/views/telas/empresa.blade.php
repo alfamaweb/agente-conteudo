@@ -77,18 +77,57 @@
         </x-card>
 
         @if ($resumo !== null)
-            <x-card id="resumo">
-                <form data-tutorial="empresa-resumo" method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-data="{ texto: @js($resumo) }">
-                    @csrf
-                    <h2 class="mb-1 text-h4 font-medium">Resumo da empresa</h2>
-                    <p class="mt-1 text-legenda text-texto-apoio">É o que o Gerador usa em todo o conteúdo. Corrija o que não estiver certo.</p>
-                    <div class="mt-3"><textarea name="resumo" rows="7" x-model="texto" class="{{ \App\View\Ui::AREA }}"></textarea></div>
-                    <div class="mt-6 flex justify-end">
-                        <button type="submit" class="{{ \App\View\Ui::botao() }}" :disabled="mudou || !texto.trim()">Está certo, ir para as perguntas →</button>
+            <form id="resumo" method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" class="flex flex-col gap-6"
+                x-data="{
+                    texto: @js($resumo),
+                    palavras: @js((object) array_merge(array_fill_keys(array_column($paginas, 'id'), ''), $palavras)),
+                    sugerindo: false, erroSugestao: '',
+                    get vazias() { return Object.values(this.palavras).every(v => !v.trim()) },
+                    async sugerir(todas = true) {
+                        this.sugerindo = true; this.erroSugestao = '';
+                        const r = await window.enviar('/{{ $base }}/{{ $p->slug }}/palavras/sugerir');
+                        this.sugerindo = false;
+                        if (r.erro) { this.erroSugestao = r.erro; return; }
+                        for (const [id, v] of Object.entries(r.palavras)) if (todas || !this.palavras[id]?.trim()) this.palavras[id] = v;
+                    },
+                }"
+                x-init="if (vazias && @js((bool) $paginas)) sugerir(false)">
+                @csrf
+                <x-card>
+                    <div data-tutorial="empresa-resumo">
+                        <h2 class="mb-1 text-h4 font-medium">Resumo da empresa</h2>
+                        <p class="mt-1 text-legenda text-texto-apoio">É o que o Gerador usa em todo o conteúdo. Corrija o que não estiver certo.</p>
+                        <div class="mt-3"><textarea name="resumo" rows="7" x-model="texto" class="{{ \App\View\Ui::AREA }}"></textarea></div>
                     </div>
-                    <p x-show="mudou" x-cloak class="mt-2 text-right text-legenda text-atencao">Salve as mudanças acima para atualizar o resumo.</p>
-                </form>
-            </x-card>
+                </x-card>
+                @if ($paginas)
+                    <x-card data-tutorial="empresa-google">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="max-w-xl">
+                                <h2 class="text-h4 font-medium">Como os clientes procuram vocês no Google</h2>
+                                <p class="mt-1 text-legenda text-texto-apoio">Para cada página, o que alguém digitaria para encontrar vocês. O Gerador usa essa busca no título principal da página, o que ajuda o site a aparecer no Google.</p>
+                            </div>
+                            <button type="button" @click="sugerir()" :disabled="sugerindo" class="{{ \App\View\Ui::botao('secundario') }}">
+                                <span x-text="sugerindo ? 'Sugerindo…' : (vazias ? 'Sugerir com o Gerador' : 'Sugerir de novo')"></span>
+                            </button>
+                        </div>
+                        <div class="mt-5 flex flex-col divide-y divide-borda rounded-card border border-borda">
+                            @foreach ($paginas as $pg)
+                                <label class="grid grid-cols-1 items-center gap-2 px-4 py-3 md:grid-cols-[200px_1fr]">
+                                    <span class="text-corpo font-medium text-texto">{{ $pg['nome'] }}</span>
+                                    <input name="palavras[{{ $pg['id'] }}]" x-model="palavras[@js($pg['id'])]" maxlength="{{ \App\Motor\Gerar\Seo::MAX }}" placeholder="Ex.: arquiteto em aracaju" class="{{ \App\View\Ui::ENTRADA }}">
+                                </label>
+                            @endforeach
+                        </div>
+                        <p x-show="erroSugestao" x-cloak class="mt-3 text-legenda text-erro" x-text="erroSugestao"></p>
+                        <p class="mt-3 text-legenda text-texto-apoio">Pode deixar em branco a página que não precisa aparecer no Google.</p>
+                    </x-card>
+                @endif
+                <div class="flex flex-col items-end gap-2">
+                    <button type="submit" class="{{ \App\View\Ui::botao() }}" :disabled="mudou || !texto.trim() || sugerindo">Está certo, ir para as perguntas →</button>
+                    <p x-show="mudou" x-cloak class="text-legenda text-atencao">Salve as mudanças acima para atualizar o resumo.</p>
+                </div>
+            </form>
         @endif
     </div>
 </x-layouts.projeto>

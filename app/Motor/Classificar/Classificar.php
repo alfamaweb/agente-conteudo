@@ -19,10 +19,31 @@ final class Classificar
     private const SISTEMA = <<<'TXT'
 Você classifica campos de texto de um site em "fato" ou "redacao".
 - "fato": informação que só a empresa sabe e que não pode ser inventada: números de destaque, anos de história, quantidades, nomes de pessoas, cargos, depoimentos, preços, datas, endereços, telefones, listas de serviços ou produtos, nomes de cursos, de projetos ou de unidades.
-- "redacao": texto que pode ser escrito a partir do perfil da empresa: títulos, chamadas, parágrafos de apresentação, textos de apoio, convites para contato.
-Na dúvida, responda "fato".
+- "redacao": texto que pode ser escrito a partir do perfil da empresa: títulos, subtítulos, chamadas, palavras curtas acima do título, parágrafos, textos de apoio, descrições, convites para contato.
+Títulos e textos são "redacao", mesmo quando o exemplo cita a empresa. Só são "fato" quando o próprio campo pede um dado (número, nome, data, contato, preço).
+Em "fkey", repita exatamente o fkey recebido. Em "classificacao", use só "fato" ou "redacao".
 Responda só com o JSON pedido, com todos os campos recebidos.
 TXT;
+
+    private const NOME_REDACAO = '/^(t[ií]tulo|subt[ií]tulo|texto|frase|chamada|descri|par[aá]grafo|palavra curta|resumo|introdu|apresenta|slogan|legenda|convite)/iu';
+
+    private const NOME_FATO = '/(n[uú]mero|destaque|ano|data|telefone|whats|e-?mail|endere[cç]o|pre[cç]o|valor|nome d|cargo|depoimento|cidade|uf\b|quantidade|link|url|hor[aá]rio|cnpj|cep)/iu';
+
+    private static function normalizar(string $v): string
+    {
+        return strtolower(trim(strtr($v, ['ç' => 'c', 'Ç' => 'c', 'ã' => 'a', 'á' => 'a', 'à' => 'a', 'â' => 'a', 'é' => 'e', 'ê' => 'e', 'í' => 'i', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ú' => 'u'])));
+    }
+
+    /** Sem resposta clara da IA, o nome do campo decide: títulos e textos o Gerador escreve; dados, o cliente informa. */
+    public static function pelonome(array $c): ?string
+    {
+        $n = (string) ($c['campo']['n'] ?? '');
+        if (preg_match(self::NOME_FATO, $n)) {
+            return 'fato';
+        }
+
+        return preg_match(self::NOME_REDACAO, $n) ? 'redacao' : null;
+    }
 
     public static function porRegra(array $c): ?array
     {
@@ -52,14 +73,25 @@ TXT;
             $esquema = Esquema::obj(['campos' => Esquema::lista(Esquema::obj(['fkey' => Esquema::str(), 'classificacao' => Esquema::str()]))]);
             $r = $ia->gerarJSON(new Pedido('classificar', self::SISTEMA, "Classifique estes campos:\n".json_encode($lista, JSON_PRETTY_PRINT | Json::FLAGS), $esquema, esforco: 'low'));
             $uso[] = $r['uso'];
-            foreach ($r['dados']['campos'] as $x) {
-                $resposta[$x['fkey']] = $x['classificacao'];
+            foreach ($r['dados']['campos'] as $i => $x) {
+                $v = self::normalizar($x['classificacao']);
+                $fk = trim(preg_replace('/^\s*fkey\s*/i', '', $x['fkey']));
+                $resposta[$fk] = str_starts_with($v, 'reda') ? 'redacao' : (str_starts_with($v, 'fat') ? 'fato' : null);
+            }
+            if (! array_intersect_key($resposta, array_flip(array_column($textos, 'fkey'))) && count($r['dados']['campos']) === count($textos)) {
+                $resposta = [];
+                foreach ($textos as $i => $c) {
+                    $v = self::normalizar($r['dados']['campos'][$i]['classificacao']);
+                    $resposta[$c['fkey']] = str_starts_with($v, 'reda') ? 'redacao' : (str_starts_with($v, 'fat') ? 'fato' : null);
+                }
             }
         }
         $out = [];
         foreach ($campos as $i => $c) {
+            $daIA = $resposta[$c['fkey']] ?? null;
+            $pelonome = self::pelonome($c);
             $out[] = $regra[$i] ?? $c + [
-                'classificacao' => ($resposta[$c['fkey']] ?? null) === 'redacao' ? 'redacao' : 'fato',
+                'classificacao' => $pelonome === 'redacao' && $daIA !== 'redacao' && ! preg_match('/\d/', (string) ($c['campo']['ex'] ?? '')) ? 'redacao' : ($daIA ?? $pelonome ?? 'fato'),
                 'destinoFato' => false, 'origem' => 'ia',
             ];
         }

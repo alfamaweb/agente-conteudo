@@ -20,6 +20,7 @@ Você prepara perguntas para o dono de uma empresa que vai ganhar um site. Ele n
 Para cada página:
 - "contexto": até 3 perguntas abertas que ajudem a escrever os textos daquela página. Marque "respondidaPeloPerfil": true quando o perfil já responde a pergunta.
 - "grupos": para cada grupo de dados recebido, UMA pergunta simples que peça todos os dados do grupo de uma vez.
+Em "paginaId" e "grupoId", repita exatamente o id recebido (o texto logo depois de "Página" ou de "grupo", como "home" ou "home.2").
 Linguagem simples, sem termos técnicos (nada de "hero", "CTA", "SEO"). Responda só com o JSON pedido.
 TXT;
 
@@ -113,14 +114,23 @@ TXT;
             $resposta = $r['dados'];
         }
 
+        $nomes = [];
+        foreach ($campos as $c) {
+            $nomes[$c['pagina']['id']] ??= $c['pagina']['nome'];
+        }
+        $chave = fn (string $t) => mb_strtolower(trim(preg_replace('/\s*\(.*\)\s*$/u', '', self::id($t))));
         $todas = [];
-        foreach ($paginas as $pid) {
+        foreach ($paginas as $n => $pid) {
             $daIA = null;
             foreach ($resposta['paginas'] as $x) {
-                if (self::id($x['paginaId']) === $pid) {
+                $k = $chave($x['paginaId']);
+                if ($k === mb_strtolower($pid) || $k === mb_strtolower($nomes[$pid] ?? '')) {
                     $daIA = $x;
                     break;
                 }
+            }
+            if (! $daIA && count($resposta['paginas']) === count($paginas)) {
+                $daIA = $resposta['paginas'][$n];
             }
             $i = 0;
             $daPagina = array_values(array_filter($grupos, fn ($g) => $g['paginaId'] === $pid));
@@ -129,7 +139,7 @@ TXT;
                 $i++;
                 $texto = '';
                 foreach ($textosIA as $x) {
-                    if (self::id($x['grupoId']) === $g['grupoId']) {
+                    if ($chave($x['grupoId']) === mb_strtolower($g['grupoId'])) {
                         $texto = trim($x['texto']);
                         break;
                     }

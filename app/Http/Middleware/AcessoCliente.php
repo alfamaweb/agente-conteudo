@@ -25,6 +25,16 @@ class AcessoCliente
                 : response()->view('link-indisponivel', ['vencido' => $p && Convite::vencido($p)], 403);
         }
 
+        if ($p->enviado_em) {
+            $aviso = 'Você já enviou o conteúdo para a Alfama Web. Para mudar algo, fale com a gente pelo WhatsApp.';
+            if (! $request->isMethod('GET')) {
+                return response()->json(['erro' => $aviso], 403);
+            }
+            if (! $request->expectsJson() && ! in_array($request->segment(3), ['usar', 'captura', 'imagem'], true)) {
+                return redirect("/c/{$slug}/usar");
+            }
+        }
+
         return $next($request);
     }
 }

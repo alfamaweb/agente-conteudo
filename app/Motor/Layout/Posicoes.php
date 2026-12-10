@@ -56,11 +56,13 @@ TXT;
                     continue;
                 }
                 $h = ($b - $t) / 1000 * $altura;
+                $w = ($d - $e) / 1000 * $largura;
                 $linhas = max(1, (int) round($i['linhas']));
+                $lado = $h > $w * 1.8 ? $w : $h;
                 $itens[] = [
                     'x' => round($e / 1000 * $largura, 1), 'y' => round($y0 + $t / 1000 * $altura, 1),
                     'w' => round(($d - $e) / 1000 * $largura, 1), 'h' => round($h, 1),
-                    'fs' => round(max(8, min(96, $h / $linhas / 1.2)), 1), 'peso' => $i['negrito'] ? 700 : 400,
+                    'fs' => round(max(8, min(96, $lado / $linhas / 1.2)), 1), 'peso' => $i['negrito'] ? 700 : 400,
                     'alinhar' => match ($i['alinhamento']) { 'centro' => 'center', 'direita' => 'right', default => 'left' },
                     'achado' => true,
                 ];

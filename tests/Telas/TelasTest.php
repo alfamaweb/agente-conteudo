@@ -81,6 +81,9 @@ class TelasTest extends TestCase
         $this->withCookie(AcessoCliente::cookie($p->slug), $codigo)->get("/c/{$p->slug}/empresa")->assertOk()->assertDontSee('Novo cliente');
         $this->withCredentials()->withCookie(AcessoCliente::cookie($p->slug), $codigo)->postJson("/c/{$p->slug}/enviar")->assertOk();
         $this->assertFalse(Convite::envio($p->fresh())['visto']);
+        $this->withCookie(AcessoCliente::cookie($p->slug), $codigo)->get("/c/{$p->slug}/empresa")->assertRedirect("/c/{$p->slug}/usar");
+        $this->withCookie(AcessoCliente::cookie($p->slug), $codigo)->get("/c/{$p->slug}/usar")->assertOk()->assertSee('Agora é com a nossa equipe')->assertDontSee('Enviar para a Alfama');
+        $this->withCredentials()->withCookie(AcessoCliente::cookie($p->slug), $codigo)->postJson("/c/{$p->slug}/editar", ['ikey' => 'x', 'texto' => 'y'])->assertForbidden();
         $this->withCookie(AcessoCliente::cookie($p->slug), $codigo)->get("/c/{$p->slug}/baixar/textos.docx")->assertNotFound();
 
         Convite::gerar($p);

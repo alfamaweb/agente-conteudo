@@ -173,7 +173,8 @@ function medirCaixa(px, recorte, secao, pos) {
     if (x1 - x0 < 3 || y1 - y0 < 3) return null;
     const borda = anel(px, x0, y0, x1, y1, 4);
     const fundo = mediana(borda);
-    const liso = borda.filter(c => distancia(c, fundo) < 40).length / borda.length > 0.6;
+    const vertical = pos.h > pos.w * 1.8;
+    const liso = !vertical && borda.filter(c => distancia(c, fundo) < 40).length / borda.length > 0.6;
     let fs = pos.fs ?? 16;
     const letraPx = fs * r;
     const temTexto = (xa, ya, xb, yb) => {
@@ -207,7 +208,7 @@ function medirCaixa(px, recorte, secao, pos) {
     const fundoFinal = liso ? mediana(anel(px, x0, y0, x1, y1, 4)) : fundo;
     return {
         caixa: { x: x0 / r, y: secao.y + y0 / r, w: (x1 - x0) / r, h: (y1 - y0) / r, fs },
-        fundo: hex(fundoFinal), letra: letra ? hex(letra) : (claro(hex(fundoFinal)) ? '#212529' : '#ffffff'),
+        liso, fundo: hex(fundoFinal), letra: letra ? hex(letra) : (claro(hex(fundoFinal)) ? '#212529' : '#ffffff'),
     };
 }
 
@@ -402,15 +403,20 @@ export function editorTextos(d) {
         estiloTexto(item, escala, y0) {
             const cor = this.cores[item.ikey];
             const p = cor ? { ...item.pos, ...cor.caixa } : item.pos;
-            const folga = cor ? Math.max(2, (p.fs ?? 16) * escala * 0.25) : 3;
+            const vertical = p.h > p.w * 1.8;
+            const fs = Math.min(p.fs ?? 16, (vertical ? p.w : p.h) / 1.05);
+            const folga = cor ? Math.max(2, fs * escala * 0.25) : 3;
+            const fundo = cor?.liso ? { background: cor.fundo } : {
+                background: cor ? `${cor.fundo}a6` : (claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)'),
+                backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+                ...(cor ? { textShadow: `0 1px 2px ${claro(cor.fundo) ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)'}` } : {}),
+            };
+            const altura = vertical ? Math.max(p.h, String(item.texto).length * fs * 0.56) : p.h;
             return {
-                left: `${p.x * escala - folga}px`, top: `${(p.y - y0) * escala - folga}px`, width: `${p.w * escala + folga * 2}px`, minHeight: `${p.h * escala + folga * 2}px`,
-                padding: `${folga}px`, borderRadius: '3px',
-                ...(cor ? { background: cor.fundo } : {
-                    background: claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)',
-                    backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
-                }),
-                color: p.cor ?? cor?.letra ?? '#212529', fontSize: `${Math.max((p.fs ?? 16) * escala, 4)}px`, fontWeight: p.peso ?? 400,
+                left: `${p.x * escala - folga}px`, top: `${(p.y + p.h - altura - y0) * escala - folga}px`, width: `${p.w * escala + folga * 2}px`,
+                ...(vertical ? { height: `${altura * escala + folga * 2}px`, writingMode: 'vertical-rl', transform: 'rotate(180deg)', overflow: 'hidden' } : { minHeight: `${p.h * escala + folga * 2}px` }),
+                padding: `${folga}px`, borderRadius: '3px', ...fundo,
+                color: p.cor ?? cor?.letra ?? '#212529', fontSize: `${Math.max(fs * escala, 4)}px`, fontWeight: p.peso ?? 400,
                 fontFamily: FONTES[p.fonte ?? ''] ?? 'inherit',
                 lineHeight: 1.12, textAlign: p.alinhar ?? 'left', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
             };

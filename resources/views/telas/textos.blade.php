@@ -18,9 +18,9 @@
     $arquivos = ['pacote-wordpress.zip' => 'Pacote para o WordPress', 'respostas.json' => 'JSON do mapa', 'respostas.csv' => 'Planilha', 'relatorio.md' => 'Relatório'] + ($nImagens ? ['imagens.zip' => "Imagens ({$nImagens})"] : []);
 @endphp
 <x-layouts.projeto :p="$p" :base="$base" :etapa="$usar ? 'usar' : 'textos'">
-<div class="flex flex-1 flex-col" x-data="{ copiado: false, enviado: false, pendente: false, erroEnvio: null,
+<div class="flex flex-1 flex-col" x-data="{ copiado: false, enviado: false, confirmar: false, pendente: false, erroEnvio: null,
     copiar() { navigator.clipboard.writeText(@js($paraCopiar)).then(() => { this.copiado = true; setTimeout(() => this.copiado = false, 2500) }) },
-    async mandar() { this.pendente = true; this.erroEnvio = null; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erroEnvio = r.erro; else this.enviado = true; } }">
+    async mandar() { this.confirmar = false; this.pendente = true; this.erroEnvio = null; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erroEnvio = r.erro; else this.enviado = true; } }">
     @unless ($usar)<x-tutorial tela="textos" :auto="$base === 'c'" />@endunless
     <x-titulo :trilha="array_merge($cliente ? [] : ['Início'], [$p->nome], $usar ? ['Aprovar e usar'] : ($atual ? [$atual['nome']] : []))" :apoio="$usar ? 'Escolha como levar o conteúdo aprovado para o site.' : ($gerando ? 'Pode acompanhar aqui ou voltar depois: o que ficar pronto fica salvo.' : 'Leia cada parte, mude o que quiser e aprove. Simples assim.')">
         {{ $usar ? 'Aprovar e usar' : ($gerando ? 'Gerando seus textos' : ($secoes->count() ? 'Seus textos estão prontos!' : 'Vamos escrever o conteúdo')) }}
@@ -36,7 +36,7 @@
         <x-aviso tom="vermelho">{{ $erro ?? 'Sem conteúdo ainda.' }}</x-aviso>
     @else
         @if ($envio)
-            <div class="mb-4"><x-aviso tom="verde">{{ $cliente ? "Você enviou o conteúdo para a Alfama em {$quando}. Ainda dá para ajustar e enviar de novo." : "O cliente finalizou e enviou o conteúdo em {$quando}." }}</x-aviso></div>
+            <div class="mb-4"><x-aviso tom="verde">{{ $cliente ? "Você enviou o conteúdo para a Alfama em {$quando}. Agora é com a nossa equipe: se precisar mudar algo, fale com a gente pelo WhatsApp." : "O cliente finalizou e enviou o conteúdo em {$quando}." }}</x-aviso></div>
         @endif
 
         @unless ($usar)
@@ -124,13 +124,22 @@
                         <h2 class="text-h5 font-medium text-texto">Como você quer usar o conteúdo?</h2>
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             @php($cartao = 'flex flex-col items-start gap-3 rounded-card border border-transparent bg-surface p-5 text-left transition-[border-color,box-shadow] hover:border-primaria hover:shadow-[0px_6px_12px_0px_rgba(85,94,102,0.08)]')
-                            @if ($cliente)
-                                <button type="button" class="{{ $cartao }}" :disabled="pendente" @click="mandar()">
+                            @if ($cliente && $envio)
+                                <a href="{{ \App\View\Ui::whatsapp($p->nome) }}" target="_blank" rel="noopener" class="{{ $cartao }}">
+                                    <span class="flex w-full items-center justify-between gap-2">
+                                        <span class="flex size-9 items-center justify-center rounded-ctl bg-sucesso-suave"><x-icone nome="meta-check" /></span>
+                                        <x-selo tom="verde" :pequeno="true">Enviado em {{ $quando }}</x-selo>
+                                    </span>
+                                    <span class="text-grande font-medium text-texto">Conteúdo com a equipe da Alfama Web</span>
+                                    <span class="text-corpo text-texto-2">Precisa mudar algo? Fale com a gente pelo WhatsApp.</span>
+                                </a>
+                            @elseif ($cliente)
+                                <button type="button" class="{{ $cartao }}" :disabled="pendente" @click="confirmar = true">
                                     <span class="flex w-full items-center justify-between gap-2">
                                         <span class="flex size-9 items-center justify-center rounded-ctl bg-roxo-suave"><span class="size-4 bg-roxo" style="{{ $mascara('ramo-users') }}"></span></span>
                                         <x-selo tom="roxo" :pequeno="true">Serviço Alfama</x-selo>
                                     </span>
-                                    <span class="text-grande font-medium text-texto" x-text="pendente ? 'Enviando…' : @js($envio ? 'Enviar de novo para a Alfama Web' : 'Enviar para a Alfama Web colocar no site')"></span>
+                                    <span class="text-grande font-medium text-texto" x-text="pendente ? 'Enviando…' : 'Enviar para a Alfama Web colocar no site'"></span>
                                     <span class="text-corpo text-texto-2">A equipe recebe o conteúdo aprovado e as imagens, e coloca tudo no seu site.</span>
                                 </button>
                             @else
@@ -176,6 +185,20 @@
                         </aside>
                     @endif
                 </div>
+ @if ($cliente && ! $envio)
+                    <template x-teleport="body">
+                        <div x-show="confirmar" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,23,42,0.55)] p-4" @keydown.escape.window="confirmar = false">
+                            <div class="flex w-full max-w-[480px] flex-col gap-4 rounded-card bg-surface p-7 shadow-[0px_12px_32px_rgba(0,0,0,0.25)]" @click.outside="confirmar = false">
+                                <h2 class="text-h5 font-medium text-texto">Enviar o conteúdo para a Alfama Web?</h2>
+                                <p class="text-corpo text-texto-2">O envio é feito uma vez só. Depois de enviar, os textos e as imagens ficam com a nossa equipe e não dá mais para mudar por aqui.</p>
+                                <div class="flex justify-end gap-3">
+                                    <button type="button" class="{{ $bt::botao('secundario') }}" @click="confirmar = false">Revisar mais</button>
+                                    <button type="button" class="{{ $bt::botao() }}" @click="mandar()">Enviar agora</button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                @endif
                 @if ($cliente)
                     <template x-teleport="body">
                         <div x-show="enviado" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,23,42,0.55)] p-4" @keydown.escape.window="enviado = false">
@@ -221,12 +244,18 @@
 
     <div class="sticky bottom-0 -mx-8 -mb-6 mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-borda bg-surface px-8 py-3">
         @if ($usar)
-            <x-link-botao :href="$rota.'/textos'" tipo="secundario" esq="icon-arrow-left">Voltar e revisar</x-link-botao>
+            @if ($cliente && $envio)
+                <span class="text-corpo text-texto-2">Conteúdo enviado em {{ $quando }}.</span>
+            @else
+                <x-link-botao :href="$rota.'/textos'" tipo="secundario" esq="icon-arrow-left">Voltar e revisar</x-link-botao>
+            @endif
             <div class="flex flex-wrap items-center gap-4">
-                @if ($cliente)
+                @if ($cliente && $envio)
+                    <x-link-botao :href="\App\View\Ui::whatsapp($p->nome)" target="_blank" rel="noopener" tipo="secundario">Falar no WhatsApp</x-link-botao>
+                @elseif ($cliente)
                     <span x-show="erroEnvio" x-cloak class="text-legenda text-erro" x-text="erroEnvio"></span>
-                    <button type="button" class="{{ $bt::botao() }}" :disabled="pendente" @click="mandar()">
-                        <span x-text="pendente ? 'Enviando…' : @js($envio ? 'Enviar de novo para a Alfama' : 'Enviar para a Alfama')"></span> <x-icone nome="icon-arrow-right-white" />
+                    <button type="button" class="{{ $bt::botao() }}" :disabled="pendente" @click="confirmar = true">
+                        <span x-text="pendente ? 'Enviando…' : 'Enviar para a Alfama'"></span> <x-icone nome="icon-arrow-right-white" />
                     </button>
                 @else
                     <x-link-botao :href="$rota.'/baixar/textos.docx'" dir="icon-arrow-right-white">Baixar conteúdo (Word)</x-link-botao>

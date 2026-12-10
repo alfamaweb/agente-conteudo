@@ -241,8 +241,27 @@ export function editorTextos(d) {
         },
 
         noLayout() {
-            return this.campos.filter(c => c.pos && (this.rascunho[c.ikey]?.texto ?? c.texto ?? '').trim())
-                .map(c => ({ ikey: c.ikey, pos: c.pos, texto: this.rascunho[c.ikey]?.texto ?? c.texto ?? '' }));
+            const texto = c => this.rascunho[c.ikey]?.texto ?? c.texto ?? '';
+            const comPos = this.campos.filter(c => c.pos && texto(c).trim()).map(c => ({ ikey: c.ikey, pos: c.pos, texto: texto(c) }));
+            const semPos = this.campos.filter(c => !c.pos && ['T', 'B'].includes(c.k) && c.item === 1 && texto(c).trim());
+            if (!semPos.length) return comPos;
+            const W = this.pagina.W;
+            const largura = W * 0.5;
+            const x = W * 0.06;
+            const fim = this.secao.y + this.secao.h * 0.94;
+            let y = this.secao.y + this.secao.h * 0.08;
+            const montados = [];
+            for (const c of semPos) {
+                const titulo = /t[ií]tulo/i.test(c.nome) && !/curto/i.test(c.nome);
+                const fs = titulo ? Math.min(44, W / 32) : Math.min(18, W / 80);
+                const t = texto(c);
+                const linhas = Math.max(1, Math.ceil((t.length * fs * 0.52) / largura));
+                const h = linhas * fs * 1.2;
+                if (y + h > fim) break;
+                montados.push({ ikey: c.ikey, texto: t, pos: { x, y, w: c.k === 'B' ? Math.min(largura, t.length * fs * 0.62 + fs) : largura, h, fs, peso: titulo || c.k === 'B' ? 600 : 400 } });
+                y += h + fs * 0.7;
+            }
+            return [...comPos, ...montados];
         },
         imagensNoLayout() {
             return this.campos.filter(c => c.pos && c.imagens?.desktop).map(c => ({ ikey: c.ikey, pos: c.pos, url: c.imagens.desktop.url }));

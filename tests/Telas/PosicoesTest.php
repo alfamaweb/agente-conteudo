@@ -36,9 +36,9 @@ class PosicoesTest extends TestCase
     public function test_converte_caixas_do_recorte_para_a_pagina(): void
     {
         $dados = ['campos' => [
-            ['fkey' => 'home.1.2', 'itens' => [['topo' => 100, 'esquerda' => 50, 'base' => 200, 'direita' => 550, 'linhas' => 2, 'alinhamento' => 'centro', 'negrito' => true]]],
-            ['fkey' => 'outro.1.1', 'itens' => [['topo' => 0, 'esquerda' => 0, 'base' => 10, 'direita' => 10, 'linhas' => 1, 'alinhamento' => 'esquerda', 'negrito' => false]]],
-            ['fkey' => 'home.1.3', 'itens' => [['topo' => 500, 'esquerda' => 10, 'base' => 501, 'direita' => 900, 'linhas' => 1, 'alinhamento' => 'esquerda', 'negrito' => false]]],
+            ['fkey' => 'home.1.2', 'itens' => [['box_2d' => [100, 50, 200, 550], 'lido' => '', 'linhas' => 2, 'alinhamento' => 'centro', 'negrito' => true]]],
+            ['fkey' => 'outro.1.1', 'itens' => [['box_2d' => [0, 0, 10, 10], 'lido' => '', 'linhas' => 1, 'alinhamento' => 'esquerda', 'negrito' => false]]],
+            ['fkey' => 'home.1.3', 'itens' => [['box_2d' => [500, 10, 501, 900], 'lido' => '', 'linhas' => 1, 'alinhamento' => 'esquerda', 'negrito' => false]]],
         ]];
         $pos = Localizar::converter($dados, ['home.1.2', 'home.1.3'], 1600, 142, 744);
 
@@ -54,7 +54,7 @@ class PosicoesTest extends TestCase
         $this->assertNotEmpty($campos);
         $this->assertTrue(Posicoes::precisa($p, 'home.1'));
 
-        $ia = new Falso(['posicoes' => [['campos' => [['fkey' => $campos[0]['fkey'], 'itens' => [['topo' => 100, 'esquerda' => 100, 'base' => 150, 'direita' => 400, 'linhas' => 1, 'alinhamento' => 'esquerda', 'negrito' => false]]]]]]]);
+        $ia = new Falso(['posicoes' => [['campos' => [['fkey' => $campos[0]['fkey'], 'itens' => [['box_2d' => [100, 100, 150, 400], 'lido' => '', 'linhas' => 1, 'alinhamento' => 'esquerda', 'negrito' => false]]]]]]]);
         $achadas = Posicoes::localizar($p, $ia, 'home.1', self::JPEG);
         $this->assertCount(1, $achadas[$campos[0]['fkey']]);
         $this->assertStringContainsString($campos[0]['exemplo'], $ia->chamadas[0]['usuario']);

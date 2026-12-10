@@ -22,6 +22,7 @@ Regras:
 - Quando a empresa atende uma cidade ou região, inclua a cidade nas páginas principais (início, serviços, contato).
 - Use só o ramo, os serviços e a região informados. Não use o nome da empresa.
 - Não repita a mesma busca em duas páginas.
+- Em "pagina", repita exatamente o id da página (o texto antes do primeiro |).
 Responda só com o JSON pedido.
 TXT;
 
@@ -62,9 +63,21 @@ TXT;
         $usuario = "Empresa:\n".Perfil::texto($perfil)."\n\nPáginas do site (id | nome | seções):\n".implode("\n", $linhas);
         $r = $ia->gerarJSON(new Pedido('palavras', self::SISTEMA_SUGESTAO, $usuario,
             Esquema::obj(['paginas' => Esquema::lista(Esquema::obj(['pagina' => Esquema::str(), 'busca' => Esquema::str()]))]), esforco: 'low'));
+        $chave = fn (string $t) => Str::lower(Str::ascii(trim($t)));
+        $porChave = [];
+        foreach ($paginas as $p) {
+            $porChave[$chave($p['id'])] = $p['id'];
+            $porChave[$chave($p['nome'])] ??= $p['id'];
+        }
         $palavras = [];
-        foreach ($r['dados']['paginas'] as $x) {
-            $palavras[$x['pagina']] = mb_strtolower($x['busca']);
+        foreach ($r['dados']['paginas'] as $i => $x) {
+            $id = $porChave[$chave($x['pagina'])] ?? $porChave[$chave(explode('|', $x['pagina'])[0])] ?? null;
+            if ($id === null && count($r['dados']['paginas']) === count($paginas)) {
+                $id = $paginas[$i]['id'];
+            }
+            if ($id !== null) {
+                $palavras[$id] ??= mb_strtolower($x['busca']);
+            }
         }
 
         return ['palavras' => self::limpar($palavras, $schema), 'uso' => $r['uso']];

@@ -48,6 +48,7 @@
                 if (falta) { e?.preventDefault(); this.aviso = this.faltas[this.passo]; return }
                 if (this.passo < 3) { e?.preventDefault(); this.ir(this.passo + 1) }
             },
+            init() { this.$watch('f', () => { this.aviso = '' }, { deep: true }) },
             cancelar() { this.f = JSON.parse(JSON.stringify(this.salvo)); this.ir(4) },
         }">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -208,6 +209,7 @@
                         const r = await window.enviar('/{{ $base }}/{{ $p->slug }}/palavras/sugerir');
                         this.sugerindo = false;
                         if (r.erro) { this.erroSugestao = r.erro; return; }
+                        if (!Object.keys(r.palavras || {}).length) { this.erroSugestao = 'O Gerador não conseguiu sugerir agora. Preencha do seu jeito ou tente de novo.'; return; }
                         for (const [id, v] of Object.entries(r.palavras)) if (todas || !this.palavras[id]?.trim()) this.palavras[id] = v;
                     },
                 }"

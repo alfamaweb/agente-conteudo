@@ -100,4 +100,11 @@ class SeoTest extends TestCase
         $this->assertSame(['home', 'contato'], array_keys($r['palavras']));
         $this->assertStringContainsString('aracaju', $r['palavras']['home']);
     }
+
+    public function test_sugestao_aceita_o_nome_da_pagina_no_lugar_do_id(): void
+    {
+        $ia = new Falso(['palavras' => [['paginas' => [['pagina' => 'Home', 'busca' => 'Arquiteto em Aracaju'], ['pagina' => 'contato | Contato', 'busca' => 'contato arquiteto aracaju']]]]]);
+        $r = Seo::sugerir(self::ctx()['base']['perfil'], self::schema(), $ia);
+        $this->assertSame(['home' => 'arquiteto em aracaju', 'contato' => 'contato arquiteto aracaju'], $r['palavras']);
+    }
 }

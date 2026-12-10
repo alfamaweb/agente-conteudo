@@ -10,15 +10,16 @@
     </x-titulo>
     @php($rotaPerguntas = "/{$base}/{$p->slug}/perguntas")
     @if (! $erro && $preparo && ($preparo['estado'] === 'preparando' || ! $baseEmpresa))
-        <div x-data="{ estado: @js($preparo['estado']), erro: @js($preparo['erro']), pendente: false,
+        <div x-data="{ estado: @js($preparo['estado']), erro: @js($preparo['erro']), aviso: @js($preparo['aviso'] ?? null), pendente: false,
                 init() { if (this.estado === 'preparando') this.vigiar(); },
-                vigiar() { const t = setInterval(async () => { const r = await fetch('{{ $rotaPerguntas }}/estado', { headers: { Accept: 'application/json' }, cache: 'no-store' }); if (!r.ok) return; const e = await r.json(); if (e.estado !== 'preparando') { clearInterval(t); if (e.estado === 'erro') { this.estado = 'erro'; this.erro = e.erro; } else location.reload(); } }, 3000); },
+                vigiar() { const t = setInterval(async () => { const r = await fetch('{{ $rotaPerguntas }}/estado', { headers: { Accept: 'application/json' }, cache: 'no-store' }); if (!r.ok) return; const e = await r.json(); this.aviso = e.aviso ?? null; if (e.estado !== 'preparando') { clearInterval(t); if (e.estado === 'erro') { this.estado = 'erro'; this.erro = e.erro; } else location.reload(); } }, 3000); },
                 async tentar() { this.pendente = true; const r = await window.enviar('{{ $rotaPerguntas }}/refazer'); this.pendente = false; if (r.erro) this.erro = r.erro; else { this.estado = 'preparando'; this.erro = null; this.vigiar(); } } }"
             class="flex flex-col items-start gap-4 rounded-card border border-borda bg-surface p-6">
             <template x-if="estado === 'preparando'">
                 <div class="flex flex-col gap-1">
                     <p class="text-grande font-medium text-texto">Preparando as perguntas…</p>
                     <p class="text-corpo text-texto-2">O Gerador está lendo o mapa e o perfil da empresa. Leva até um minuto; a tela atualiza sozinha.</p>
+                    <p x-show="aviso" x-cloak x-transition.opacity class="mt-3 rounded-card px-4 py-3 text-corpo {{ \App\View\Ui::TONS['laranja'] }}" x-text="aviso"></p>
                 </div>
             </template>
             <template x-if="estado === 'erro'">

@@ -9,6 +9,7 @@ use App\Motor\IA\Fabrica;
 use App\Motor\IA\Pedido;
 use App\Motor\IA\Uso;
 use App\Servidor\Consumo;
+use App\Servidor\PreparoPerguntas;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -128,5 +129,16 @@ class AcessoEChaveTest extends TestCase
         $this->postJson("/p/{$p->slug}/perguntas/refazer")->assertOk();
         $this->getJson("/p/{$p->slug}/perguntas/estado")->assertJson(['estado' => 'pronto']);
         $this->get("/p/{$p->slug}/perguntas")->assertOk()->assertSee('formPerguntas', false)->assertDontSee('Tentar de novo');
+    }
+
+    public function test_avisa_quando_a_fila_das_perguntas_nao_esta_rodando(): void
+    {
+        config(['queue.default' => 'database']);
+        $p = Projeto::criar('IEL', file_get_contents(Mapas::IEL));
+        $this->actingAs(User::factory()->create());
+        PreparoPerguntas::iniciar($p);
+        $this->getJson("/p/{$p->slug}/perguntas/estado")->assertJson(['estado' => 'preparando'])->assertJsonMissingPath('aviso');
+        $this->travel(2)->minutes();
+        $this->getJson("/p/{$p->slug}/perguntas/estado")->assertJson(['estado' => 'preparando', 'aviso' => PreparoPerguntas::AVISO_FILA]);
     }
 }

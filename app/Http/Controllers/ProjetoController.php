@@ -6,6 +6,7 @@ use App\Http\Middleware\AcessoCliente;
 use App\Motor\Base\Perfil;
 use App\Motor\Gerar\Ajustar;
 use App\Motor\Gerar\Seo;
+use App\Motor\IA\ErroCotaEsgotada;
 use App\Motor\IA\Fabrica;
 use App\Motor\Mapa\Chaves;
 use App\Motor\Validar\Validar;
@@ -51,7 +52,7 @@ class ProjetoController
         } catch (\Throwable $e) {
             report($e);
 
-            return response()->json(['erro' => $e->getMessage()], 422);
+            return response()->json(['erro' => $e instanceof ErroCotaEsgotada ? Consumo::mensagemCota() : $e->getMessage()], 422);
         }
     }
 

@@ -58,7 +58,45 @@ final class Consumo
 
     public static function pedidosDeHoje(): int
     {
-        return ConsumoIA::where('chave', 'alfama')->where('criado_em', '>=', now()->startOfDay())->count();
+        return ConsumoIA::where('chave', 'alfama')->where('criado_em', '>=', now(self::FUSO)->startOfDay()->tz(config('app.timezone')))->count();
+    }
+
+    public const FUSO = 'America/Sao_Paulo';
+
+    /** @return array{mes: Carbon, dia: Carbon, provedor: ?Carbon} quando cada limite zera, no horário de Brasília */
+    public static function renovacoes(): array
+    {
+        $ia = ConfigIA::ia();
+        $gemini = $ia['provedor'] === 'openai-compat' && ConfigIA::opcaoDe('openai-compat', $ia['base_url']) === 'gemini';
+
+        return [
+            'mes' => now()->startOfMonth()->addMonth()->tz(self::FUSO),
+            'dia' => now(self::FUSO)->addDay()->startOfDay(),
+            'provedor' => $gemini ? now('America/Los_Angeles')->addDay()->startOfDay()->tz(self::FUSO) : null,
+        ];
+    }
+
+    /** "hoje às 21h", "amanhã às 5h" ou "em 01/01 às 0h". */
+    public static function quando(Carbon $c): string
+    {
+        $agora = now(self::FUSO);
+        $c = $c->copy()->tz(self::FUSO);
+        $hora = $c->minute ? $c->format('G\hi') : $c->format('G\h');
+
+        return match (true) {
+            $c->isSameDay($agora) => "hoje às {$hora}",
+            $c->isSameDay($agora->copy()->addDay()) => "amanhã às {$hora}",
+            default => 'em '.$c->format('d/m')." às {$hora}",
+        };
+    }
+
+    /** Aviso para quem está usando quando a cota do provedor acaba. */
+    public static function mensagemCota(): string
+    {
+        $volta = self::renovacoes()['provedor'];
+
+        return 'A IA fez uma pausa porque chegou ao limite de uso de hoje.'.($volta ? ' Volta a funcionar '.self::quando($volta).'.' : ' Tente de novo mais tarde.')
+            .' O que já ficou pronto está salvo e a geração segue de onde parou.';
     }
 
     /** Motivo para não chamar a IA agora, ou null. */
@@ -67,16 +105,37 @@ final class Consumo
         if (self::chaveDoCliente()) {
             return null;
         }
+        $r = self::renovacoes();
         $orcamento = ConfigIA::orcamento()['tokens_mes'];
         if ($orcamento > 0 && self::tokensDoMes() >= $orcamento) {
-            return 'O orçamento de tokens da IA deste mês acabou. Aumente o orçamento em Configurações da IA ou espere o próximo mês.';
+            return self::$origem === 'cliente'
+                ? 'O Gerador fez uma pausa e volta a funcionar '.self::quando($r['mes']).'. O que você já fez está salvo. Se tiver pressa, fale com a Alfama Web pelo WhatsApp.'
+                : 'O orçamento de tokens da IA deste mês acabou. Renova '.self::quando($r['mes']).', ou aumente o orçamento em Configurações da IA.';
         }
         $pedidos = ConfigIA::orcamento()['pedidos_dia'];
         if ($pedidos > 0 && self::pedidosDeHoje() >= $pedidos) {
-            return 'O limite de pedidos à IA de hoje acabou. Tente de novo amanhã ou aumente o limite em Configurações da IA.';
+            return self::$origem === 'cliente'
+                ? 'O Gerador fez uma pausa e volta a funcionar '.self::quando($r['dia']).'. O que você já fez está salvo.'
+                : 'O limite de pedidos à IA de hoje acabou. Renova '.self::quando($r['dia']).', ou aumente o limite em Configurações da IA.';
         }
 
         return null;
+    }
+
+    /** O que pausou a IA e quando volta, para o selo do topo. */
+    public static function pausaAte(): ?Carbon
+    {
+        if (self::chaveDoCliente()) {
+            return null;
+        }
+        $r = self::renovacoes();
+        ['tokens_mes' => $orcamento, 'pedidos_dia' => $pedidos] = ConfigIA::orcamento();
+
+        return match (true) {
+            $orcamento > 0 && self::tokensDoMes() >= $orcamento => $r['mes'],
+            $pedidos > 0 && self::pedidosDeHoje() >= $pedidos => $r['dia'],
+            default => null,
+        };
     }
 
     /** Resumo para o painel da equipe. */
@@ -95,6 +154,7 @@ final class Consumo
             'pedidos' => (int) $total->pedidos, 'entrada' => (int) $total->entrada, 'saida' => (int) $total->saida, 'tokens' => $tokens,
             'custo' => (float) $total->custo,
             'orcamento' => $orcamento ?: null, 'restante' => $orcamento ? max(0, $orcamento - self::tokensDoMes($m)) : null,
+            'renova' => self::renovacoes(),
             'pedidosHoje' => $hoje, 'limiteDia' => $limiteDia ?: null, 'restanteHoje' => $limiteDia ? max(0, $limiteDia - $hoje) : null,
             'porCliente' => $soma(clone $doMes)->addSelect('projeto_nome')->groupBy('projeto_nome')->orderByRaw('SUM(entrada + saida) DESC')->get()
                 ->map(fn ($r) => ['nome' => $r->projeto_nome ?? 'Sem cliente', 'pedidos' => (int) $r->pedidos, 'tokens' => (int) $r->entrada + (int) $r->saida, 'custo' => (float) $r->custo])->all(),

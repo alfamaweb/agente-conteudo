@@ -30,7 +30,7 @@ final class Fabrica
     {
         return match (true) {
             self::provedorAtivo() === 'demo' => ['texto' => 'Gerador desconectado', 'tom' => 'vermelho'],
-            (bool) self::bloqueio() => ['texto' => 'Gerador pausado: limite atingido', 'tom' => 'vermelho'],
+            (bool) self::bloqueio() => ['texto' => ($ate = Consumo::pausaAte()) ? 'Gerador pausado: volta '.Consumo::quando($ate) : 'Gerador pausado: limite atingido', 'tom' => 'vermelho'],
             default => ['texto' => 'Gerador conectado', 'tom' => 'verde'],
         };
     }

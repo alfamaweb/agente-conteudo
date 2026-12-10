@@ -86,11 +86,11 @@ final class Geracao
             );
             $erros = count(array_filter($r['resultados'], fn ($x) => $x['status'] === 'erro'));
             self::gravar($p, $r['parouPorCota']
-                ? ['estado' => 'parou_por_cota', 'modelo' => $modelo, 'fim' => now(), 'mensagem' => 'A cota do provedor de IA acabou por hoje. Clique em Continuar depois: a geração segue de onde parou.']
+                ? ['estado' => 'parou_por_cota', 'modelo' => $modelo, 'fim' => now(), 'mensagem' => Consumo::mensagemCota()]
                 : ['estado' => 'concluido', 'modelo' => $modelo, 'fim' => now(), 'mensagem' => $erros ? "{$erros} parte(s) com erro. Clique em Continuar para tentar de novo." : null]);
         } catch (\Throwable $e) {
             report($e);
-            self::gravar($p, ['estado' => $e instanceof ErroCotaEsgotada ? 'parou_por_cota' : 'erro', 'modelo' => $modelo, 'fim' => now(), 'mensagem' => $e->getMessage()]);
+            self::gravar($p, ['estado' => $e instanceof ErroCotaEsgotada ? 'parou_por_cota' : 'erro', 'modelo' => $modelo, 'fim' => now(), 'mensagem' => $e instanceof ErroCotaEsgotada ? Consumo::mensagemCota() : $e->getMessage()]);
         }
     }
 

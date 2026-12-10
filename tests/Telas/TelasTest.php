@@ -42,7 +42,7 @@ class TelasTest extends TestCase
         $p = Projeto::criar('IEL', file_get_contents(Mapas::IEL));
         $this->equipe();
         $this->get('/')->assertOk()->assertSee('IEL')->assertSee('Falta a empresa');
-        $this->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('Vamos conhecer a sua empresa')->assertDontSee('Resumo da empresa');
+        $this->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('Vamos conhecer a sua empresa')->assertSee('Passo 1 de 3')->assertDontSee('Novo cliente')->assertDontSee('Resumo da empresa');
 
         $this->post("/p/{$p->slug}/empresa", ['nome' => 'Instituto'])->assertSessionHas('erro');
         $this->post("/p/{$p->slug}/empresa", self::PERFIL)->assertRedirect();
@@ -54,14 +54,15 @@ class TelasTest extends TestCase
 
         $this->postJson("/p/{$p->slug}/gerar")->assertOk()->assertJson(['estado' => 'iniciada']);
         $this->getJson("/p/{$p->slug}/estado")->assertOk()->assertJson(['estado' => 'concluido']);
-        $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Seu conteúdo está pronto!')->assertSee('Partes da página');
+        $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Seus textos estão prontos!')->assertSee('Partes da página')->assertSee('Continuar para aprovação');
 
         $this->postJson("/p/{$p->slug}/aprovar", ['secao' => 'home.1', 'aprovar' => true])->assertOk();
         $this->get("/p/{$p->slug}/textos")->assertDontSee('Tudo aprovado!');
         foreach ($this->getJson("/p/{$p->slug}/estado")->json('secoes') as $s) {
             $this->postJson("/p/{$p->slug}/aprovar", ['secao' => $s['id'], 'aprovar' => true])->assertOk();
         }
-        $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Tudo aprovado!')->assertSee('Pacote para o WordPress')->assertSee('Copiar todos os textos');
+        $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Tudo aprovado!')->assertSee('Continuar para aprovar e usar');
+        $this->get("/p/{$p->slug}/usar")->assertOk()->assertSee('Aprovar e usar')->assertSee('Pacote para o WordPress')->assertSee('Copiar todos os textos')->assertDontSee('Partes da página');
         $this->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('Mudou algo importante');
         $this->postJson("/p/{$p->slug}/ajustar", ['ikey' => 'x', 'pedido' => 'invalido'])->assertStatus(422);
         $this->get("/p/{$p->slug}/baixar/textos.docx")->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');

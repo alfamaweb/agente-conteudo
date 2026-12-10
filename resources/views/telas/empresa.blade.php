@@ -35,9 +35,9 @@
     $campo = 'h-10 w-full rounded-ctl border border-borda-campo bg-surface px-3 text-botao font-normal text-texto-corpo placeholder:text-texto-apoio';
     $mascara = fn ($i) => "mask: url('/icones/{$i}.svg') center / contain no-repeat; -webkit-mask: url('/icones/{$i}.svg') center / contain no-repeat";
 @endphp
-<x-layouts.projeto :p="$p" :base="$base" etapa="empresa">
+<x-dynamic-component :component="$retorno ? 'layouts.projeto' : 'layouts.foco'" :p="$p" :base="$base" etapa="empresa">
     <x-tutorial tela="empresa" :auto="$base === 'c'" />
-    <div class="flex flex-col"
+    <div class="flex flex-1 flex-col {{ $retorno ? '' : 'px-6 pb-14' }}"
         x-data="{
             f: @js($f), salvo: @js($perfil), passo: {{ $inicio }}, aviso: '',
             obrigatorios: { 1: ['nome', 'ramo'], 2: ['sobre', 'oQueFaz', 'publico', 'regiao'], 3: ['tom', 'objetivo'] },
@@ -49,9 +49,17 @@
                 if (falta) { e?.preventDefault(); this.aviso = this.faltas[this.passo]; return }
                 if (this.passo < 3) { e?.preventDefault(); this.ir(this.passo + 1) }
             },
-            init() { this.$watch('f', () => { this.aviso = '' }, { deep: true }) },
+            init() {
+                @if (! $temPerfil && ! old())
+                    try { const r = JSON.parse(localStorage.getItem(this.rascunho) || 'null'); if (r) this.f = { ...this.f, ...r } } catch {}
+                @endif
+                this.$watch('f', () => { this.aviso = ''; try { localStorage.setItem(this.rascunho, JSON.stringify(this.f)) } catch {} }, { deep: true });
+            },
+            rascunho: 'rascunho-empresa:{{ $p->slug }}', salvouRascunho: false,
+            guardar() { try { localStorage.setItem(this.rascunho, JSON.stringify(this.f)) } catch {} this.salvouRascunho = true; setTimeout(() => this.salvouRascunho = false, 3500) },
             cancelar() { this.f = JSON.parse(JSON.stringify(this.salvo)); this.ir(4) },
         }">
+        @if ($retorno)
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
             <nav class="flex items-center gap-2 text-corpo" aria-label="Você está em">
                 @foreach ($trilha as $i => $t)
@@ -65,12 +73,41 @@
                 <x-enviar-cliente :p="$p" />
             @endif
         </div>
+        @else
+            <header class="-mx-6 flex items-center justify-between gap-6 bg-lateral px-10 py-4">
+                <a @if ($base === 'p') href="/" @endif class="flex w-[209px] items-center gap-2">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-ctl bg-[#0057fc]"><x-icone nome="glyph" :tamanho="18" /></span>
+                    <span class="flex flex-col gap-1.5">
+                        <span class="text-corpo leading-4 text-white"><span class="font-medium">Seu Gerador de </span><span class="font-bold text-alfama">Conteúdo</span></span>
+                        <img src="/icones/logo-alfama-dark.svg" alt="Alfama Web" width="59" height="8" style="width: 59px; height: 8px">
+                    </span>
+                </a>
+                <div class="flex items-center gap-3" data-tutorial="empresa-progresso">
+                    <span class="text-corpo font-medium text-white" x-text="passo === 4 ? 'Cadastro concluído' : `Passo ${passo} de 3`">Passo 1 de 3</span>
+                    <span class="flex gap-1.5">
+                        @foreach ([1, 2, 3] as $n)
+                            <span class="h-1.5 w-14 rounded-[3px] transition-colors duration-500" :class="passo === 4 ? 'bg-sucesso' : (passo >= {{ $n }} ? 'bg-primaria' : 'bg-lateral-ativo')"></span>
+                        @endforeach
+                    </span>
+                </div>
+                <div class="flex min-w-[209px] items-center justify-end gap-4">
+                    <button type="button" data-tutorial-abrir onclick="window.tutorial?.abrir()" class="whitespace-nowrap text-corpo font-medium text-lateral-apoio hover:text-white">Como usar</button>
+                    @if ($base === 'p')
+                        <x-enviar-cliente :p="$p" />
+                    @else
+                        <span x-show="salvouRascunho" x-cloak x-transition.opacity class="text-legenda text-lateral-apoio">Salvo neste navegador ✓</span>
+                        <button type="button" x-show="passo < 4 && !salvouRascunho" @click="guardar()" class="whitespace-nowrap text-corpo font-medium text-lateral-apoio hover:text-white">Salvar e continuar depois</button>
+                    @endif
+                </div>
+            </header>
+            <div class="h-10"></div>
+        @endif
         @if ($erro)<div class="mx-auto mb-6 w-full max-w-[720px]"><x-aviso tom="vermelho">{{ $erro }}</x-aviso></div>@endif
 
         <form method="post" action="/{{ $base }}/{{ $p->slug }}/empresa" x-show="passo < 4" @if ($inicio === 4) x-cloak @endif class="mx-auto flex w-full max-w-[720px] flex-col gap-8" @submit="seguir($event)">
             @csrf
             <div class="flex flex-col gap-6">
-                <div class="flex flex-col items-center gap-3" data-tutorial="empresa-progresso">
+                <div class="flex flex-col items-center gap-3" @if (! $retorno) hidden @endif>
                     <div class="flex items-center gap-3">
                         <span class="text-corpo font-medium text-texto-2" x-text="'Parte ' + passo + ' de 3'">Parte 1 de 3</span>
                         <span class="flex gap-1.5">
@@ -295,4 +332,4 @@
             </form>
         @endif
     </div>
-</x-layouts.projeto>
+</x-dynamic-component>

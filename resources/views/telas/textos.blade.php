@@ -17,10 +17,13 @@
     $etapasGeracao = ['Entendendo a sua empresa', 'Adaptando ao ramo'.(! empty($perfil['ramo']) && $perfil['ramo'] !== 'Outro' ? ' de '.mb_strtolower($perfil['ramo']) : ' da empresa'), 'Lendo os espaços do layout', 'Escolhendo palavras para aparecer no Google', 'Pensando no que o visitante deve fazer', 'Escrevendo cada parte da página', 'Conferindo se tudo cabe no layout'];
     $arquivos = ['pacote-wordpress.zip' => 'Pacote para o WordPress', 'respostas.json' => 'JSON do mapa', 'respostas.csv' => 'Planilha', 'relatorio.md' => 'Relatório'] + ($nImagens ? ['imagens.zip' => "Imagens ({$nImagens})"] : []);
 @endphp
-<x-layouts.projeto :p="$p" :base="$base" etapa="textos">
-    <x-tutorial tela="textos" :auto="$base === 'c'" />
-    <x-titulo :trilha="array_merge($cliente ? [] : ['Início'], [$p->nome], $atual ? [$atual['nome']] : [])" :apoio="$gerando ? 'Pode acompanhar aqui ou voltar depois: o que ficar pronto fica salvo.' : ($tudoAprovado ? 'Escolha como levar o conteúdo aprovado para o site.' : 'Leia cada parte, mude o que quiser e aprove. Simples assim.')">
-        {{ $gerando ? 'Gerando seus textos' : ($tudoAprovado ? 'Aprovar e usar' : ($secoes->count() ? 'Seu conteúdo está pronto!' : 'Vamos escrever o conteúdo')) }}
+<x-layouts.projeto :p="$p" :base="$base" :etapa="$usar ? 'usar' : 'textos'">
+<div class="flex flex-1 flex-col" x-data="{ copiado: false, enviado: false, pendente: false, erroEnvio: null,
+    copiar() { navigator.clipboard.writeText(@js($paraCopiar)).then(() => { this.copiado = true; setTimeout(() => this.copiado = false, 2500) }) },
+    async mandar() { this.pendente = true; this.erroEnvio = null; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erroEnvio = r.erro; else this.enviado = true; } }">
+    @unless ($usar)<x-tutorial tela="textos" :auto="$base === 'c'" />@endunless
+    <x-titulo :trilha="array_merge($cliente ? [] : ['Início'], [$p->nome], $usar ? ['Aprovar e usar'] : ($atual ? [$atual['nome']] : []))" :apoio="$usar ? 'Escolha como levar o conteúdo aprovado para o site.' : ($gerando ? 'Pode acompanhar aqui ou voltar depois: o que ficar pronto fica salvo.' : 'Leia cada parte, mude o que quiser e aprove. Simples assim.')">
+        {{ $usar ? 'Aprovar e usar' : ($gerando ? 'Gerando seus textos' : ($secoes->count() ? 'Seus textos estão prontos!' : 'Vamos escrever o conteúdo')) }}
         <x-slot:acoes>
             @if ($secoes->count())<x-selo :tom="$aprovadas === $secoes->count() ? 'verde' : 'azul'">{{ $aprovadas }} de {{ $secoes->count() }} aprovadas</x-selo>@endif
             @unless ($cliente)
@@ -36,6 +39,7 @@
             <div class="mb-4"><x-aviso tom="verde">{{ $cliente ? "Você enviou o conteúdo para a Alfama em {$quando}. Ainda dá para ajustar e enviar de novo." : "O cliente finalizou e enviou o conteúdo em {$quando}." }}</x-aviso></div>
         @endif
 
+        @unless ($usar)
         <div class="mb-6" data-tutorial="textos-progresso" x-data="painelGeracao(@js($rota))" x-init="iniciar()">
             <template x-if="!e"><x-card><p class="text-corpo text-texto-2">Carregando…</p></x-card></template>
             <template x-if="e && (rodando || prontas === 0)">
@@ -99,14 +103,20 @@
         </div>
 
         @if ($tudoAprovado)
-            <section class="surgir mb-8 flex flex-col gap-6" id="usar" x-data="{ copiado: false, enviado: false, pendente: false, erroEnvio: null,
-                copiar() { navigator.clipboard.writeText(@js($paraCopiar)).then(() => { this.copiado = true; setTimeout(() => this.copiado = false, 2500) }) },
-                async mandar() { this.pendente = true; this.erroEnvio = null; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erroEnvio = r.erro; else this.enviado = true; } }">
-                <div class="flex items-center gap-4 rounded-card bg-sucesso-suave px-6 py-5">
-                    <span class="flex size-12 shrink-0 items-center justify-center rounded-ctl bg-sucesso"><x-icone nome="icon-check-white" :tamanho="22" /></span>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card bg-sucesso-suave px-5 py-3.5">
+                <span class="flex items-center gap-2 text-corpo font-medium text-sucesso"><x-icone nome="meta-check" /> Tudo aprovado! Agora é escolher como usar o conteúdo.</span>
+                <a href="{{ $rota }}/usar" class="text-corpo font-medium text-primaria hover:underline">Continuar para aprovar e usar →</a>
+            </div>
+        @endif
+        @endunless
+
+        @if ($usar)
+            <section class="surgir mb-8 flex flex-col gap-6" id="usar">
+                <div class="flex items-center gap-4 rounded-card px-6 py-5 {{ $tudoAprovado ? 'bg-sucesso-suave' : 'bg-atencao-suave' }}">
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-ctl {{ $tudoAprovado ? 'bg-sucesso' : 'bg-atencao' }}"><x-icone nome="icon-check-white" :tamanho="22" /></span>
                     <div class="flex flex-col gap-1">
-                        <p class="text-h4 font-medium text-texto">Tudo aprovado! Seu conteúdo está pronto.</p>
-                        <p class="text-corpo text-texto-2">{{ $secoes->count() }} de {{ $secoes->count() }} partes aprovadas · {{ number_format($palavras, 0, ',', '.') }} palavras{{ $buscaPrincipal ? " · pensado para aparecer em \"{$buscaPrincipal}\"" : '' }}</p>
+                        <p class="text-h4 font-medium text-texto">{{ $tudoAprovado ? 'Tudo aprovado! Seu conteúdo está pronto.' : 'Ainda faltam '.($secoes->count() - $aprovadas).' de '.$secoes->count().' partes para aprovar.' }}</p>
+                        <p class="text-corpo text-texto-2">@unless ($tudoAprovado)Dá para usar assim mesmo ou <a href="{{ $rota }}/textos" class="font-medium text-primaria hover:underline">voltar e revisar</a>. @endunless{{ $aprovadas }} de {{ $secoes->count() }} partes aprovadas · {{ number_format($palavras, 0, ',', '.') }} palavras{{ $buscaPrincipal ? " · pensado para aparecer em \"{$buscaPrincipal}\"" : '' }}</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-start gap-6">
@@ -191,11 +201,11 @@
             </section>
         @endif
 
-        @unless ($cliente)
+        @unless ($cliente || $usar)
             <p class="-mt-2 mb-4 text-right"><a href="{{ $rota }}/campos" class="text-legenda text-texto-2 underline">Corrigir o tipo dos campos</a></p>
         @endunless
 
-        @if ($atual)
+        @if ($atual && ! $usar)
             @if (count($vista['paginas']) > 1)
                 <div class="mb-4 flex flex-wrap items-center gap-2" data-tutorial="textos-paginas">
                     @foreach ($vista['paginas'] as $pg)
@@ -209,29 +219,28 @@
         @endif
     @endif
 
-    <div class="sticky bottom-0 -mx-8 -mb-6 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-borda bg-surface px-8 py-3">
-        <x-link-botao :href="$rota.'/perguntas'" tipo="secundario" esq="icon-arrow-left">Voltar</x-link-botao>
-        @if ($secoes->count())
+    <div class="sticky bottom-0 -mx-8 -mb-6 mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-borda bg-surface px-8 py-3">
+        @if ($usar)
+            <x-link-botao :href="$rota.'/textos'" tipo="secundario" esq="icon-arrow-left">Voltar e revisar</x-link-botao>
             <div class="flex flex-wrap items-center gap-4">
-                <span class="text-corpo text-texto-2">{{ $aprovadas >= $secoes->count() ? 'Todas as '.$secoes->count().' partes aprovadas' : "{$aprovadas} de {$secoes->count()} partes aprovadas · dá para aprovar o resto depois" }}</span>
                 @if ($cliente)
-                    <span class="flex items-center gap-3" data-tutorial="textos-enviar" x-data="{ erro: null, pendente: false, async mandar() { this.pendente = true; const r = await window.enviar('{{ $rota }}/enviar'); this.pendente = false; if (r.erro) this.erro = r.erro; else window.atualizarTela(); } }">
-                        <span x-show="erro" class="text-legenda text-erro" x-text="erro"></span>
-                        <button type="button" class="{{ $bt::botao() }}" :disabled="pendente" @click="mandar()">
-                            <span x-text="pendente ? 'Enviando…' : '{{ $envio ? 'Enviar de novo' : 'Enviar para a Alfama' }}'"></span> <x-icone nome="icon-arrow-right-white" />
-                        </button>
-                    </span>
+                    <span x-show="erroEnvio" x-cloak class="text-legenda text-erro" x-text="erroEnvio"></span>
+                    <button type="button" class="{{ $bt::botao() }}" :disabled="pendente" @click="mandar()">
+                        <span x-text="pendente ? 'Enviando…' : @js($envio ? 'Enviar de novo para a Alfama' : 'Enviar para a Alfama')"></span> <x-icone nome="icon-arrow-right-white" />
+                    </button>
                 @else
-                    @unless ($tudoAprovado)
-                        <span class="flex gap-3 text-corpo">
-                            @foreach ($arquivos as $arq => $rot)
-                                <a href="{{ $rota }}/baixar/{{ $arq }}" class="text-primaria underline-offset-2 hover:underline">{{ $rot }}</a>
-                            @endforeach
-                        </span>
-                    @endunless
                     <x-link-botao :href="$rota.'/baixar/textos.docx'" dir="icon-arrow-right-white">Baixar conteúdo (Word)</x-link-botao>
                 @endif
             </div>
+        @else
+            <x-link-botao :href="$rota.'/perguntas'" tipo="secundario" esq="icon-arrow-left">Voltar</x-link-botao>
+            @if ($secoes->count())
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="text-corpo text-texto-2">{{ $tudoAprovado ? 'Todas as '.$secoes->count().' partes aprovadas' : "{$aprovadas} de {$secoes->count()} partes aprovadas · dá para aprovar o resto depois" }}</span>
+                    <x-link-botao :href="$rota.'/usar'" dir="icon-arrow-right-white" data-tutorial="textos-enviar">Continuar para aprovação</x-link-botao>
+                </div>
+            @endif
         @endif
     </div>
+</div>
 </x-layouts.projeto>

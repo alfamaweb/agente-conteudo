@@ -227,7 +227,8 @@ class ProjetoController
             'versoes' => Versoes::todas($p), 'limiteVersoes' => Versoes::limite(),
             'nImagens' => count(Imagens::lista($p)),
             'gerando' => in_array(Geracao::estado($p)['estado'], ['gerando', 'na_fila'], true),
-            'pagina' => $r->query('pagina'), 'parte' => $r->query('parte'), 'trilha' => $this->trilha($r, $p, 'Conteúdo pronto'),
+            'pagina' => $r->query('pagina'), 'parte' => $r->query('parte'), 'usar' => $r->segment(3) === 'usar',
+            'trilha' => $this->trilha($r, $p, $r->segment(3) === 'usar' ? 'Aprovar e usar' : 'Textos prontos'),
         ]);
     }
 

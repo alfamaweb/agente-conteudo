@@ -42,7 +42,7 @@
             ['textos-layout', 'Veja no layout', 'Os textos aparecem desenhados sobre o layout do site. Clique na imagem para ver maior.'],
             ['textos-qualidade', 'Como está este texto', 'O Gerador confere se tudo cabe, se nenhum dado foi inventado e quais nomes vale conferir.'],
             ['textos-aprovar', 'Aprove cada parte', 'Quando estiver bom, aprove e siga para a próxima parte. Dá para desaprovar depois, se mudar de ideia.'],
-            ['textos-enviar', 'Envie para a Alfama', 'Quando terminar, envie para a equipe da Alfama Web. Mesmo depois de enviar, ainda dá para ajustar e enviar de novo.'],
+            ['textos-enviar', 'Aprovar e usar', 'Quando terminar de revisar, siga para Aprovar e usar: lá você envia o conteúdo para a equipe da Alfama Web. Mesmo depois de enviar, ainda dá para ajustar e enviar de novo.'],
         ],
     ][$tela] ?? [];
 @endphp

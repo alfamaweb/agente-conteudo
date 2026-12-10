@@ -1,8 +1,8 @@
 @props(['p', 'base' => 'p', 'etapa', 'titulo' => null])
 @php
     $cliente = $base === 'c';
-    $rotulos = ['empresa' => 'Sua empresa', 'perguntas' => 'Perguntas', 'textos' => 'Conteúdo pronto'];
-    $etapas = \App\Models\Projeto::ETAPAS;
+    $rotulos = ['empresa' => 'Sua empresa', 'perguntas' => 'Perguntas', 'textos' => 'Textos prontos', 'usar' => 'Aprovar e usar'];
+    $etapas = [...\App\Models\Projeto::ETAPAS, 'usar'];
     $iSalva = array_search($p->etapa, $etapas, true);
     $iAtual = array_search($etapa, $etapas, true);
     $passos = array_map(fn ($e, $i) => [
@@ -12,7 +12,7 @@
     $menu = [
         ['rotulo' => $cliente ? 'Minha empresa' : 'Empresa', 'href' => "/{$base}/{$p->slug}/empresa", 'icone' => 'nav-empresa'],
         ['rotulo' => 'Perguntas', 'href' => "/{$base}/{$p->slug}/perguntas", 'icone' => 'icon-message'],
-        ['rotulo' => $cliente ? 'Meu conteúdo' : 'Conteúdo', 'href' => "/{$base}/{$p->slug}/textos", 'icone' => 'nav-textos'],
+        ['rotulo' => $cliente ? 'Meu conteúdo' : 'Conteúdo', 'href' => "/{$base}/{$p->slug}/textos", 'icone' => 'nav-textos', 'tambem' => "/{$base}/{$p->slug}/usar"],
     ];
     $partes = $p->secoesGeradas()->distinct()->count('secao_id');
     $projeto = [

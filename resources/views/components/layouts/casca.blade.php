@@ -69,7 +69,7 @@
                 @endif
                 <nav class="flex flex-col gap-2">
                     @foreach ($menu as $m)
-                        @php($ativo = $m['href'] === '/' ? $caminho === '/' : str_starts_with($caminho, $m['href']))
+                        @php($ativo = $m['href'] === '/' ? $caminho === '/' : (str_starts_with($caminho, $m['href']) || (! empty($m['tambem']) && str_starts_with($caminho, $m['tambem']))))
                         <a href="{{ $m['href'] }}" title="{{ $m['rotulo'] }}" @if ($ativo) aria-current="page" @endif class="{{ $item }} {{ $ativo ? 'bg-lateral-ativo' : 'hover:bg-lateral-ativo' }}">
                             <span class="flex size-6 shrink-0 items-center justify-center"><x-icone :nome="$m['icone']" /></span>
                             <span class="recolhido:hidden">{{ $m['rotulo'] }}</span>

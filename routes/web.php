@@ -32,7 +32,7 @@ foreach (['p' => ['auth'], 'c' => [AcessoCliente::class]] as $base => $middlewar
         $rotas = [
             ['get', 'empresa', 'empresa'], ['post', 'empresa', 'salvarPerfil'], ['post', 'resumo', 'salvarResumo'], ['post', 'palavras/sugerir', 'sugerirPalavras'],
             ['get', 'perguntas', 'perguntas'], ['post', 'perguntas', 'salvarRespostas'], ['post', 'perguntas/refazer', 'refazerPerguntas'], ['get', 'perguntas/estado', 'estadoPerguntas'],
-            ['get', 'textos', 'textos'], ['post', 'gerar', 'gerar'], ['get', 'estado', 'estado'],
+            ['get', 'textos', 'textos'], ['get', 'usar', 'textos'], ['post', 'gerar', 'gerar'], ['get', 'estado', 'estado'],
             ['post', 'editar', 'editar'], ['post', 'desfazer', 'desfazer'], ['post', 'ajustar', 'ajustar'], ['post', 'aprovar', 'aprovar'],
             ['post', 'imagem', 'enviarImagem'], ['post', 'imagem/remover', 'removerImagem'],
             ['get', 'captura/{img}', 'captura'], ['get', 'imagem/{arquivo}', 'imagem'],

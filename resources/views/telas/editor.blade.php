@@ -149,8 +149,8 @@
                         <div class="flex flex-wrap items-center gap-3">
                             @if ($c['min'] !== null && $c['max'] !== null)
                                 <span class="flex items-center gap-3">
-                                    <span class="flex items-center gap-1.5 text-legenda font-medium" :class="contador(@js($ik)).ok ? 'text-sucesso' : 'text-erro'">
-                                        <img x-show="contador(@js($ik)).ok" src="/icones/meta-check.svg" alt="" width="14" height="14">
+                                    <span class="flex items-center gap-1.5 text-legenda font-medium" :class="contador(@js($ik)).depois ? 'text-texto-apoio' : (contador(@js($ik)).ok ? 'text-sucesso' : 'text-erro')">
+                                        <img x-show="contador(@js($ik)).ok && !contador(@js($ik)).depois" src="/icones/meta-check.svg" alt="" width="14" height="14">
                                         <span x-text="contador(@js($ik)).rotulo"></span>
                                     </span>
                                     <span class="text-legenda text-texto-apoio" x-text="contador(@js($ik)).apoio"></span>

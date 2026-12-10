@@ -18,7 +18,7 @@ final class Posicoes
 
     private static function arquivo(Projeto $p): string
     {
-        return "{$p->dir}/posicoes.json";
+        return "{$p->dir}/posicoes-v2.json";
     }
 
     /** @return array<string, array<string, array<int, array>>> secaoId => fkey => posições */

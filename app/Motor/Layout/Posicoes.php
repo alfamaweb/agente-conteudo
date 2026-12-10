@@ -14,9 +14,10 @@ final class Posicoes
     private const SISTEMA = <<<'TXT'
 Você recebe o print de uma parte de um site e a lista dos textos que aparecem nela.
 Para cada campo, ache no print onde está o texto (o exemplo mostra o texto do primeiro item; campos que se repetem, como títulos de cards, aparecem uma vez por card).
-Devolva uma caixa por ocorrência visível, na ordem de leitura (de cima para baixo, da esquerda para a direita), cobrindo só as letras do texto.
-As coordenadas vão de 0 a 1000 em relação ao print inteiro: topo e base no eixo vertical, esquerda e direita no eixo horizontal.
-"linhas" é quantas linhas o texto ocupa no print. "alinhamento" é esquerda, centro ou direita. "negrito" diz se a letra é grossa.
+Devolva uma caixa por ocorrência visível, na ordem de leitura (de cima para baixo, da esquerda para a direita), justa nas letras do texto: do topo da primeira linha ao pé da última, da primeira à última letra.
+"box_2d" é [ymin, xmin, ymax, xmax], normalizado de 0 a 1000 em relação ao print inteiro.
+"lido" é o texto que você leu dentro da caixa. "linhas" é quantas linhas o texto ocupa no print. "alinhamento" é esquerda, centro ou direita. "negrito" diz se a letra é grossa.
+Um botão é a caixa só do texto do botão, sem o fundo dele.
 Se não achar o texto de um campo, devolva a lista de itens vazia. Não invente caixas.
 Responda só com o JSON pedido.
 TXT;
@@ -25,7 +26,7 @@ TXT;
     public static function pedido(array $campos, string $jpegBase64): Pedido
     {
         $linhas = array_map(fn ($c) => "- campo {$c['fkey']} | {$c['nome']} | ".($c['k'] === 'B' ? 'botão' : 'texto')." | aparece {$c['itens']} vez(es) | exemplo: \"{$c['exemplo']}\"", $campos);
-        $caixa = E::obj(['topo' => E::num(), 'esquerda' => E::num(), 'base' => E::num(), 'direita' => E::num(), 'linhas' => E::num(), 'alinhamento' => E::str('esquerda'), 'negrito' => E::bool()]);
+        $caixa = E::obj(['box_2d' => E::lista(E::num()), 'lido' => E::str(''), 'linhas' => E::num(), 'alinhamento' => E::str('esquerda'), 'negrito' => E::bool()]);
 
         return new Pedido(
             'posicoes', self::SISTEMA, "Campos desta parte:\n".implode("\n", $linhas),
@@ -48,10 +49,10 @@ TXT;
             }
             $itens = [];
             foreach (array_slice($c['itens'], 0, self::MAX_ITENS) as $i) {
-                $t = max(0, min(1000, $i['topo']));
-                $b = max(0, min(1000, $i['base']));
-                $e = max(0, min(1000, $i['esquerda']));
-                $d = max(0, min(1000, $i['direita']));
+                if (count($i['box_2d']) !== 4) {
+                    continue;
+                }
+                [$t, $e, $b, $d] = array_map(fn ($v) => max(0, min(1000, $v)), $i['box_2d']);
                 if ($b - $t < 3 || $d - $e < 3) {
                     continue;
                 }

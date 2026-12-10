@@ -82,7 +82,7 @@ Para criar as credenciais, no Google Cloud Console da conta da Alfama:
 ## Prévia no layout
 
 Na tela de textos, o texto novo aparece no print do layout no lugar do texto atual. A cor do fundo e a das letras são lidas do próprio print.
-Quando o mapa traz a posição do campo (`pos`/`posItens`), ela é usada direto. Quando não traz, a tela manda o recorte da seção uma única vez para a IA (rota `posicoes`), que acha onde está o texto de exemplo de cada campo. O resultado fica em `storage/app/projetos/<slug>/posicoes.json`; apagar a entrada de uma seção faz a busca de novo.
+Quando o mapa traz a posição do campo (`pos`/`posItens`), ela é usada direto. Quando não traz, a tela manda o recorte da seção uma única vez para a IA (rota `posicoes`), que acha onde está o texto de exemplo de cada campo. O resultado fica em `storage/app/projetos/<slug>/posicoes-v2.json`; apagar a entrada de uma seção faz a busca de novo.
 
 ## Onde ficam os dados
 

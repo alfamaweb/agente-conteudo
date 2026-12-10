@@ -197,19 +197,53 @@ function medirCaixa(px, recorte, secao, pos) {
             [y0, y1] = faixa;
             fs = Math.max(fs * 0.7, Math.min(fs * 1.5, (y1 - y0) / r / (linhas * 1.2 - 0.4)));
         }
-        const dir = crescer(Math.round(letraPx * 6), Math.round(letraPx * 0.45), d => x1 + d < px.width && temTexto(x1 + d, y0, x1 + d, y1));
-        const esq = crescer(Math.round(letraPx * 4), Math.round(letraPx * 0.35), d => x0 - d >= 0 && temTexto(x0 - d, y0, x0 - d, y1));
+        const dir = crescer(Math.round(letraPx * (pos.k === 'B' ? 1.5 : 6)), Math.round(letraPx * 0.45), d => x1 + d < px.width && temTexto(x1 + d, y0, x1 + d, y1));
+        const esq = crescer(Math.round(letraPx * (pos.k === 'B' ? 1.5 : 4)), Math.round(letraPx * 0.35), d => x0 - d >= 0 && temTexto(x0 - d, y0, x0 - d, y1));
         x1 += dir; x0 -= esq;
     }
     const dentro = [];
     for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const c = cor(px, x, y); if (distancia(c, fundo) > 90) dentro.push(c); }
     dentro.sort((a, b) => distancia(b, fundo) - distancia(a, fundo));
-    const letra = dentro.length ? mediana(dentro.slice(0, Math.max(1, Math.ceil(dentro.length * 0.4)))) : null;
+    const letra = dentro.length ? mediana(dentro.slice(0, Math.max(1, Math.ceil(dentro.length * 0.15)))) : null;
     const fundoFinal = liso ? mediana(anel(px, x0, y0, x1, y1, 4)) : fundo;
     return {
         caixa: { x: x0 / r, y: secao.y + y0 / r, w: (x1 - x0) / r, h: (y1 - y0) / r, fs },
         liso, fundo: hex(fundoFinal), letra: letra ? hex(letra) : (claro(hex(fundoFinal)) ? '#212529' : '#ffffff'),
     };
+}
+
+const suave = m => `linear-gradient(to right, transparent, #000 ${m}px, #000 calc(100% - ${m}px), transparent), linear-gradient(to bottom, transparent, #000 ${m}px, #000 calc(100% - ${m}px), transparent)`;
+
+let medidor = null;
+
+/** Quantas linhas o texto ocupa numa largura, quebrando nas palavras como o navegador. */
+function contarLinhas(texto, fonte, largura) {
+    medidor ??= document.createElement('canvas').getContext('2d');
+    medidor.font = fonte;
+    let linhas = 0;
+    for (const paragrafo of String(texto).split('\n')) {
+        let atual = '';
+        linhas++;
+        for (const palavra of paragrafo.split(/\s+/).filter(Boolean)) {
+            const tentativa = atual ? `${atual} ${palavra}` : palavra;
+            if (atual && medidor.measureText(tentativa).width > largura) { linhas++; atual = palavra; } else atual = tentativa;
+        }
+    }
+    return linhas;
+}
+
+const ajustes = new Map();
+
+/** Maior fonte (até a do layout, e no mínimo 60% dela) com que o texto novo cabe no espaço do texto antigo. */
+function fonteQueCabe(texto, fs, peso, familia, largura, altura) {
+    const chave = [texto, fs, peso, familia, largura, altura].join('|');
+    if (ajustes.has(chave)) return ajustes.get(chave);
+    const limite = Math.max(altura, fs * 1.2) * 1.08;
+    let f = fs;
+    while (f > fs * 0.6 && contarLinhas(texto, `${peso} ${f}px ${familia}`, largura) * f * 1.2 > limite) f *= 0.95;
+    if (ajustes.size > 500) ajustes.clear();
+    ajustes.set(chave, f);
+    return f;
 }
 
 /**
@@ -278,7 +312,7 @@ export function editorTextos(d) {
             try { px = pixelsDaSecao(recorte); } catch { return; }
             for (const c of this.campos) {
                 if (!c.pos || !['T', 'B'].includes(c.k)) continue;
-                try { const k = medirCaixa(px, recorte, this.secao, c.pos); if (k) cores[c.ikey] = k; } catch {}
+                try { const k = medirCaixa(px, recorte, this.secao, { ...c.pos, k: c.k }); if (k) cores[c.ikey] = k; } catch {}
             }
             this.cores = cores;
         },
@@ -404,11 +438,15 @@ export function editorTextos(d) {
             const cor = this.cores[item.ikey];
             const p = cor ? { ...item.pos, ...cor.caixa } : item.pos;
             const vertical = p.h > p.w * 1.8;
-            const fs = Math.min(p.fs ?? 16, (vertical ? p.w : p.h) / 1.05);
-            const folga = cor ? Math.max(2, fs * escala * 0.25) : 3;
+            const familia = FONTES[p.fonte ?? ''] ?? (this.$root ? getComputedStyle(this.$root).fontFamily : 'sans-serif');
+            const peso = p.peso ?? 400;
+            const base = Math.min(p.fs ?? 16, (vertical ? p.w : p.h) / 1.05);
+            const fs = vertical ? base : fonteQueCabe(item.texto, base, peso, familia, p.w, p.h);
+            const folga = cor ? Math.max(cor.liso ? 2 : 5, fs * escala * (cor.liso ? 0.25 : 0.9)) : 3;
             const fundo = cor?.liso ? { background: cor.fundo } : {
-                background: cor ? `${cor.fundo}a6` : (claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)'),
-                backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+                background: cor ? `${cor.fundo}99` : (claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)'),
+                backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+                ...(cor ? { maskImage: suave(folga), WebkitMaskImage: suave(folga), maskComposite: 'intersect', WebkitMaskComposite: 'source-in' } : {}),
                 ...(cor ? { textShadow: `0 1px 2px ${claro(cor.fundo) ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)'}` } : {}),
             };
             const altura = vertical ? Math.max(p.h, String(item.texto).length * fs * 0.56) : p.h;
@@ -416,9 +454,9 @@ export function editorTextos(d) {
                 left: `${p.x * escala - folga}px`, top: `${(p.y + p.h - altura - y0) * escala - folga}px`, width: `${p.w * escala + folga * 2}px`,
                 ...(vertical ? { height: `${altura * escala + folga * 2}px`, writingMode: 'vertical-rl', transform: 'rotate(180deg)', overflow: 'hidden' } : { minHeight: `${p.h * escala + folga * 2}px` }),
                 padding: `${folga}px`, borderRadius: '3px', ...fundo,
-                color: p.cor ?? cor?.letra ?? '#212529', fontSize: `${Math.max(fs * escala, 4)}px`, fontWeight: p.peso ?? 400,
-                fontFamily: FONTES[p.fonte ?? ''] ?? 'inherit',
-                lineHeight: 1.12, textAlign: p.alinhar ?? 'left', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+                color: p.cor ?? cor?.letra ?? '#212529', fontSize: `${Math.max(fs * escala, 4)}px`, fontWeight: peso,
+                fontFamily: familia,
+                lineHeight: 1.2, textAlign: p.alinhar ?? 'left', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
             };
         },
         get escala() { return this.LARGURA / this.pagina.W; },

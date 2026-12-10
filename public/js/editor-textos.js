@@ -157,6 +157,7 @@ export function editorTextos(d) {
             const r = this.rascunho[ikey];
             return r.texto !== (c.texto ?? '') || r.destino !== (c.destino ?? '');
         },
+        foraDoLimite() { return this.campos.some(c => c.editavel && !this.cabe(c.ikey)); },
         temRascunho() { return this.campos.some(c => c.editavel && this.mudou(c.ikey)); },
         n(ikey) { return this.rascunho[ikey].texto.trim().length; },
         cabe(ikey) {
@@ -167,7 +168,7 @@ export function editorTextos(d) {
             const c = this.campo(ikey);
             const n = this.n(ikey);
             if (this.cabe(ikey)) return { ok: true, rotulo: 'Cabe no layout', apoio: `${n} de ${c.max} letras` };
-            return { ok: false, rotulo: n > c.max ? 'Passou do limite' : 'Muito curto', apoio: `${n} de ${n > c.max ? c.max : `${c.min} a ${c.max}`} letras` };
+            return { ok: false, rotulo: n > c.max ? 'Não cabe no layout' : 'Muito curto', apoio: `${n} de ${n > c.max ? c.max : `${c.min} a ${c.max}`} letras` };
         },
 
         async chamar(acao, dados, depois) {

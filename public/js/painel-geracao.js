@@ -12,6 +12,12 @@ export function painelGeracao(rota) {
         get pct() { return Math.round((this.prontas / this.total) * 100); },
         get rodando() { return ['gerando', 'na_fila'].includes(this.e?.estado); },
         get atual() { return this.e?.secoes.find(s => s.status === 'gerando'); },
+        get etapaAtual() {
+            if (this.e?.estado === 'na_fila') return 0;
+            if (this.pct < 10) return 4;
+            return this.pct < 100 ? 5 : 6;
+        },
+        get parteAtual() { return this.e ? Math.min(this.prontas + 1, this.e.secoes.length) : 0; },
         get tudoPronto() { return this.e && this.prontas === this.e.secoes.length && this.e.secoes.length > 0; },
         get titulo() {
             if (this.e?.estado === 'na_fila') return 'Preparando a escrita…';

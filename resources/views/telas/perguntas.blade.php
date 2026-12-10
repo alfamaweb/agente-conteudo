@@ -62,62 +62,88 @@
                 </template>
             </nav>
 
-            <x-card>
-                <div class="mb-4 flex items-center justify-between">
-                    <h2 class="text-h4 font-medium"><span class="text-texto-apoio" x-text="`Página ${passo + 1} de ${paginas.length} · `"></span><span x-text="paginas[passo][1]"></span></h2>
-                    <label class="flex items-center gap-2 text-pequeno text-texto-2" data-tutorial="perguntas-pular">
-                        <input type="checkbox" :checked="puladas.includes(paginas[passo][0])" @change="alternarPulada(paginas[passo][0], $event.target.checked)">
-                        Pular esta página (o Gerador escreve só com o perfil)
-                    </label>
-                </div>
-                <div x-show="!puladas.includes(paginas[passo][0])" class="surgir flex flex-col gap-6" x-init="$watch('passo', () => { $el.classList.remove('surgir'); void $el.offsetWidth; $el.classList.add('surgir') })">
-                    <template x-for="q in daPagina()" :key="q.id">
-                        <div class="border-t border-borda pt-5 first:border-0 first:pt-0" data-tutorial="perguntas-pergunta">
-                            <p class="mb-3 text-corpo font-medium" x-text="q.texto"></p>
-                            <template x-if="q.camada === 2">
-                                <textarea rows="3" x-model="contexto[q.id]" placeholder="Escreva do seu jeito." class="{{ $bt::AREA }}"></textarea>
-                            </template>
-                            <template x-if="q.camada === 3">
-                                <div>
-                                    <template x-for="c in q.campos" :key="c.fkey">
-                                        <div class="mb-4" x-show="!tudoDepois(q)">
-                                            <div class="mb-2 flex items-center justify-between">
-                                                <span class="text-pequeno font-medium text-texto-2" x-text="c.destinoFato ? `Endereço do link: ${c.nome}` : c.nome"></span>
-                                                <label x-show="c.repetivel" class="flex items-center gap-2 text-legenda text-texto-apoio">
-                                                    Quantos?
-                                                    <input type="number" min="1" :max="c.max" :value="qtd(c)" @input="mudarQtd(c, $event.target.value)" class="h-8 w-16 rounded-ctl border border-borda-campo px-2">
-                                                </label>
-                                            </div>
-                                            <div class="flex flex-col gap-2">
-                                                <template x-for="i in itens(c)" :key="i">
-                                                    <div>
-                                                        <input :value="fatos[chave(c, i)] ?? ''" @input="fatos[chave(c, i)] = $event.target.value"
-                                                            :placeholder="c.destinoFato ? 'https://…' : (qtd(c) > 1 ? `Item ${i}` : '')"
-                                                            :class="problema(c, i) ? 'border-erro' : ''" class="{{ $bt::ENTRADA }}">
-                                                        <p x-show="problema(c, i)" class="mt-1 text-legenda text-erro" x-text="problema(c, i)"></p>
-                                                    </div>
-                                                </template>
-                                            </div>
-                                            <p x-show="c.formato" class="mt-1 text-legenda text-texto-apoio" x-text="c.formato"></p>
-                                        </div>
-                                    </template>
-                                    <label class="flex items-center gap-2 text-pequeno text-texto-2" data-tutorial="perguntas-depois">
-                                        <input type="checkbox" :checked="tudoDepois(q)" @change="alternarDepois(q, $event.target.checked)"> Não sei agora / envio depois
-                                    </label>
+            <div class="flex items-start gap-6">
+                <div class="flex min-w-0 flex-1 flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="text-h4 font-medium"><span class="text-texto-apoio" x-text="`Página ${passo + 1} de ${paginas.length} · `"></span><span x-text="paginas[passo][1]"></span></h2>
+                        <label class="flex items-center gap-2 text-pequeno text-texto-2" data-tutorial="perguntas-pular">
+                            <input type="checkbox" :checked="puladas.includes(paginas[passo][0])" @change="alternarPulada(paginas[passo][0], $event.target.checked)">
+                            Pular esta página (o Gerador escreve só com o perfil)
+                        </label>
+                    </div>
+                    <div x-show="puladas.includes(paginas[passo][0])" x-cloak class="rounded-card bg-surface px-6 py-5 text-corpo text-texto-2">Esta página vai ser escrita só com o que você contou sobre a empresa.</div>
+                    <div x-show="!puladas.includes(paginas[passo][0])" class="surgir flex flex-col gap-4" x-init="$watch('passo', () => { $el.classList.remove('surgir'); void $el.offsetWidth; $el.classList.add('surgir') })">
+                        <template x-for="(q, n) in daPagina()" :key="q.id">
+                            <section class="flex flex-col gap-4 rounded-card bg-surface px-6 py-5" data-tutorial="perguntas-pergunta">
+                                <div class="flex items-start gap-2.5">
+                                    <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primaria text-corpo font-medium text-white" x-text="n + 1"></span>
+                                    <p class="pt-0.5 text-botao font-medium text-texto" x-text="q.texto"></p>
                                 </div>
-                            </template>
-                        </div>
-                    </template>
+                                <template x-if="q.camada === 2">
+                                    <textarea rows="3" x-model="contexto[q.id]" placeholder="Escreva do seu jeito." class="{{ $bt::AREA }}"></textarea>
+                                </template>
+                                <template x-if="q.camada === 3">
+                                    <div class="flex flex-col gap-4">
+                                        <template x-for="c in q.campos" :key="c.fkey">
+                                            <div x-show="!tudoDepois(q)">
+                                                <div class="mb-1.5 flex items-center justify-between">
+                                                    <span class="text-corpo font-medium text-texto" x-text="c.destinoFato ? `Endereço do link: ${c.nome}` : c.nome"></span>
+                                                    <label x-show="c.repetivel" class="flex items-center gap-2 text-legenda text-texto-apoio">
+                                                        Quantos?
+                                                        <input type="number" min="1" :max="c.max" :value="qtd(c)" @input="mudarQtd(c, $event.target.value)" class="h-8 w-16 rounded-ctl border border-borda-campo px-2">
+                                                    </label>
+                                                </div>
+                                                <div class="flex flex-col gap-2">
+                                                    <template x-for="i in itens(c)" :key="i">
+                                                        <div>
+                                                            <input :value="fatos[chave(c, i)] ?? ''" @input="fatos[chave(c, i)] = $event.target.value"
+                                                                :placeholder="c.destinoFato ? 'https://…' : (qtd(c) > 1 ? `Item ${i}` : '')"
+                                                                :class="problema(c, i) ? 'border-erro' : ''" class="{{ $bt::ENTRADA }}">
+                                                            <p x-show="problema(c, i)" class="mt-1 text-legenda text-erro" x-text="problema(c, i)"></p>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                                <p x-show="c.formato" class="mt-1 text-legenda text-texto-apoio" x-text="c.formato"></p>
+                                            </div>
+                                        </template>
+                                        <label class="flex items-center gap-2 text-pequeno text-texto-2" data-tutorial="perguntas-depois">
+                                            <input type="checkbox" :checked="tudoDepois(q)" @change="alternarDepois(q, $event.target.checked)"> Não sei agora / envio depois
+                                        </label>
+                                    </div>
+                                </template>
+                            </section>
+                        </template>
+                    </div>
+                    <template x-if="erro"><div class="rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}" x-text="erro"></div></template>
+                    <p x-show="comProblema" x-cloak class="text-right text-legenda text-atencao">Há respostas marcadas em vermelho. Dá para salvar assim, mas vale corrigir antes de gerar o conteúdo.</p>
                 </div>
-            </x-card>
 
-            <template x-if="erro"><div class="rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}" x-text="erro"></div></template>
-            <p x-show="comProblema" x-cloak class="text-right text-legenda text-atencao">Há respostas marcadas em vermelho. Dá para salvar assim, mas vale corrigir antes de gerar o conteúdo.</p>
-            <div class="flex flex-wrap items-center justify-between gap-3" data-tutorial="perguntas-botoes">
-                <button type="button" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="salvar(false)">Salvar e continuar depois</button>
-                <div class="flex gap-3">
-                    <button type="button" x-show="passo > 0" class="{{ $bt::botao('fantasma') }}" :disabled="pendente" @click="salvar(false, passo - 1)"><x-icone nome="icon-arrow-left" /> Página anterior</button>
-                    <button type="button" x-show="ultimo" class="{{ $bt::botao() }}" :disabled="pendente" @click="salvar(true)" x-text="pendente ? 'Salvando…' : 'Gerar o conteúdo →'"></button>
+                @php($perfilBase = $baseEmpresa['perfil'] ?? [])
+                <aside class="sticky top-4 flex w-[300px] shrink-0 flex-col gap-4">
+                    <div class="flex flex-col gap-3 rounded-card bg-surface p-5">
+                        <p class="text-grande font-medium text-texto">O Gerador também vai usar</p>
+                        <p class="text-legenda text-texto-2">Informações que você deu sobre a empresa:</p>
+                        @foreach (['ramo' => 'Ramo', 'publico' => 'Clientes', 'tom' => 'Tom de voz', 'regiao' => 'Região', 'objetivo' => 'Objetivo'] as $k => $rot)
+                            @if (! empty($perfilBase[$k]))
+                                <p class="flex items-start gap-2 text-corpo text-texto-corpo"><x-icone nome="meta-check" class="mt-[3px]" /> <span><span class="text-texto-2">{{ $rot }}:</span> {{ \Illuminate\Support\Str::limit($perfilBase[$k], 60) }}</span></p>
+                            @endif
+                        @endforeach
+                        <a href="/{{ $base }}/{{ $p->slug }}/empresa" class="text-legenda font-medium text-primaria hover:underline">Mudar essas informações</a>
+                    </div>
+                    <div x-show="(base.palavrasChave || {})[paginas[passo][0]]" x-cloak class="flex flex-col gap-1.5 rounded-card bg-surface p-5">
+                        <p class="text-sobrelinha font-medium uppercase tracking-[0.66px] text-texto-apoio">Assim pode aparecer no Google</p>
+                        <p class="text-grande font-medium text-primaria" x-text="`${((base.palavrasChave || {})[paginas[passo][0]] || '').replace(/(^|\s)\S/g, l => l.toUpperCase())} | ${base.perfil?.nome ?? ''}`"></p>
+                        <p class="text-legenda text-texto-2">{{ \Illuminate\Support\Str::limit($perfilBase['resumo'] ?? '', 155) }}</p>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="sticky bottom-0 -mx-8 -mb-6 mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-borda bg-surface px-8 py-3" data-tutorial="perguntas-botoes">
+                <span class="text-legenda text-texto-2">Você pode mudar essas respostas depois.</span>
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="salvar(false)">Salvar e continuar depois</button>
+                    <button type="button" x-show="passo > 0" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="salvar(false, passo - 1)"><x-icone nome="icon-arrow-left" /> Voltar</button>
+                    <button type="button" x-show="ultimo" class="{{ $bt::botao() }}" :disabled="pendente" @click="salvar(true)"><x-icone nome="icon-sparkles-white" /> <span x-text="pendente ? 'Salvando…' : 'Gerar meus textos'"></span></button>
                     <button type="button" x-show="!ultimo" class="{{ $bt::botao() }}" :disabled="pendente" @click="salvar(false, passo + 1)">
                         <span x-text="pendente ? 'Salvando…' : `Próxima: ${paginas[passo + 1]?.[1] ?? ''}`"></span> <x-icone nome="icon-arrow-right-white" />
                     </button>

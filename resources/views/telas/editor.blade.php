@@ -134,8 +134,8 @@
                     <div class="flex flex-col gap-2">
                         <x-sobrelinha class="text-texto-2">{{ $rotulo }}</x-sobrelinha>
                         <textarea data-tutorial="textos-campo" x-model="rascunho[@js($ik)].texto" @focus="foco = @js($ik)" rows="{{ $grande ? 4 : ($titulo ? 2 : 1) }}"
-                            :class="foco === @js($ik) ? 'border-primaria' : 'border-borda'"
-                            class="w-full resize-y rounded-ctl border bg-surface px-4 py-3.5 text-texto outline-none {{ $titulo ? 'text-h2 font-medium' : ($c['k'] === 'B' ? 'text-corpo font-medium' : 'text-botao') }}"></textarea>
+                            :class="!cabe(@js($ik)) ? 'border-erro shadow-[0_0_0_3px_rgba(208,24,42,0.12)]' : (foco === @js($ik) ? 'border-primaria' : 'border-borda')"
+                            class="w-full resize-y rounded-ctl border transition-[border-color,box-shadow] bg-surface px-4 py-3.5 text-texto outline-none {{ $titulo ? 'text-h2 font-medium' : ($c['k'] === 'B' ? 'text-corpo font-medium' : 'text-botao') }}"></textarea>
                         @if ($c['k'] === 'B')
                             @if ($c['botaoInterno'])
                                 <select x-model="rascunho[@js($ik)].destino" @focus="foco = @js($ik)" class="h-10 rounded-ctl border border-borda bg-surface px-3 text-corpo">
@@ -189,6 +189,9 @@
         </div>
 
         <p x-show="erro" x-cloak class="rounded-card px-4 py-3 text-corpo {{ $bt::TONS['vermelho'] }}" x-text="erro"></p>
+        @unless ($secao['aprovada'])
+            <p x-show="foraDoLimite()" x-cloak x-transition.opacity class="flex items-start gap-2 rounded-card bg-erro-suave px-4 py-3 text-corpo text-erro"><span class="mt-0.5 size-4 shrink-0 bg-erro" style="mask: url('/icones/dica-alert.svg') center / contain no-repeat; -webkit-mask: url('/icones/dica-alert.svg') center / contain no-repeat"></span> Para aprovar, deixe os campos marcados em vermelho dentro do limite de letras do layout.</p>
+        @endunless
         <div class="flex flex-wrap justify-end gap-2">
             @if ($editados)
                 <button type="button" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="desfazerTudo()"><x-icone nome="icon-undo" /> Desfazer mudanças</button>
@@ -196,7 +199,7 @@
             @if ($secao['aprovada'])
                 <button type="button" class="{{ $bt::botao('secundario') }}" :disabled="pendente" @click="aprovar(false)">Desaprovar</button>
             @else
-                <button type="button" data-tutorial="textos-aprovar" class="{{ $bt::botao() }}" :disabled="pendente" @click="aprovar(true)"><x-icone nome="icon-check-white" /> Aprovar esta parte</button>
+                <button type="button" data-tutorial="textos-aprovar" class="{{ $bt::botao() }}" :disabled="pendente || foraDoLimite()" @click="aprovar(true)"><x-icone nome="icon-check-white" /> Aprovar esta parte</button>
             @endif
         </div>
     </section>

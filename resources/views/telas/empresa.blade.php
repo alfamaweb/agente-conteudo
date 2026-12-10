@@ -27,6 +27,7 @@
     ];
     $f = array_merge($perfil, array_filter(old() ?: [], 'is_string'));
     $inicio = $resumo !== null && ! session('erro') ? 4 : 1;
+    $retorno = $p->etapa !== 'empresa';
     $rotulo = 'text-corpo font-medium text-texto';
     $dica = 'text-legenda text-texto-apoio';
     $cartao = 'flex w-full flex-col gap-6 rounded-card bg-surface px-6 py-8 shadow-[0px_6px_12px_0px_rgba(85,94,102,0.06)]';
@@ -198,7 +199,7 @@
 
         @if ($resumo !== null)
             <form id="resumo" method="post" action="/{{ $base }}/{{ $p->slug }}/resumo" x-show="passo === 4" @if ($inicio !== 4) x-cloak @endif x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
-                class="mx-auto flex w-full max-w-[720px] flex-col gap-6"
+                class="{{ $retorno ? '' : 'mx-auto max-w-[720px]' }} flex w-full flex-col gap-6"
                 x-data="{
                     texto: @js($resumo),
                     palavras: @js((object) array_merge(array_fill_keys(array_column($paginas, 'id'), ''), $palavras)),
@@ -215,13 +216,20 @@
                 }"
                 x-init="if (vazias && @js((bool) $paginas)) sugerir(false)">
                 @csrf
-                <div class="flex flex-col items-center gap-4 text-center">
-                    <span class="flex size-12 items-center justify-center rounded-full bg-sucesso-suave"><x-icone nome="meta-check" :tamanho="24" /></span>
+                @if ($retorno)
                     <div class="flex flex-col gap-2">
-                        <h1 class="text-[32px] font-medium leading-[44px] tracking-[-0.32px] text-texto">Tudo pronto!</h1>
-                        <p class="text-botao font-normal text-texto-2">O Gerador já conhece a <span x-text="salvo.nome">{{ $perfil['nome'] }}</span>. Confira o resumo abaixo: é com ele que os textos serão escritos.</p>
+                        <h1 class="text-h1 font-medium text-texto">{{ $base === 'c' ? 'Minha empresa' : 'Empresa' }}</h1>
+                        <p class="text-botao font-normal text-texto-2">É com estas informações que o Gerador escreve os textos. Mudanças valem para os próximos textos gerados.</p>
                     </div>
-                </div>
+                @else
+                    <div class="flex flex-col items-center gap-4 text-center">
+                        <span class="flex size-12 items-center justify-center rounded-full bg-sucesso-suave"><x-icone nome="meta-check" :tamanho="24" /></span>
+                        <div class="flex flex-col gap-2">
+                            <h1 class="text-[32px] font-medium leading-[44px] tracking-[-0.32px] text-texto">Tudo pronto!</h1>
+                            <p class="text-botao font-normal text-texto-2">O Gerador já conhece a <span x-text="salvo.nome">{{ $perfil['nome'] }}</span>. Confira o resumo abaixo: é com ele que os textos serão escritos.</p>
+                        </div>
+                    </div>
+                @endif
 
                 <section class="overflow-hidden rounded-card bg-surface shadow-[0px_6px_12px_0px_rgba(85,94,102,0.06)]">
                     <div class="flex items-center justify-between gap-4 px-6 py-4">
@@ -236,6 +244,13 @@
                         </div>
                     @endforeach
                 </section>
+
+                @if ($retorno)
+                    <div class="flex items-start gap-2 rounded-ctl bg-primaria-suave px-4 py-3">
+                        <span class="mt-0.5 size-4 shrink-0 bg-primaria" style="{{ $mascara('ramo-sparkles') }}"></span>
+                        <p class="text-corpo text-texto-2">Mudou algo importante, como um serviço novo? Depois de salvar, gere de novo as partes que precisam mudar na tela de conteúdo.</p>
+                    </div>
+                @endif
 
                 <x-card data-tutorial="empresa-resumo" class="shadow-[0px_6px_12px_0px_rgba(85,94,102,0.06)]">
                     <h2 class="text-grande font-medium text-texto">Resumo da empresa</h2>

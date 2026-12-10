@@ -57,6 +57,12 @@ class TelasTest extends TestCase
         $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Seu conteúdo está pronto!')->assertSee('Partes da página');
 
         $this->postJson("/p/{$p->slug}/aprovar", ['secao' => 'home.1', 'aprovar' => true])->assertOk();
+        $this->get("/p/{$p->slug}/textos")->assertDontSee('Tudo aprovado!');
+        foreach ($this->getJson("/p/{$p->slug}/estado")->json('secoes') as $s) {
+            $this->postJson("/p/{$p->slug}/aprovar", ['secao' => $s['id'], 'aprovar' => true])->assertOk();
+        }
+        $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Tudo aprovado!')->assertSee('Pacote para o WordPress')->assertSee('Copiar todos os textos');
+        $this->get("/p/{$p->slug}/empresa")->assertOk()->assertSee('Mudou algo importante');
         $this->postJson("/p/{$p->slug}/ajustar", ['ikey' => 'x', 'pedido' => 'invalido'])->assertStatus(422);
         $this->get("/p/{$p->slug}/baixar/textos.docx")->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
         $this->get("/p/{$p->slug}/baixar/imagens.zip")->assertNotFound();

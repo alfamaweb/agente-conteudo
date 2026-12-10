@@ -14,6 +14,7 @@ export function formPerguntas(d) {
     const paginas = [...new Map(d.perguntas.map(q => [q.paginaId, q.paginaNome]))];
     return {
         rota: d.rota,
+        base: d.base,
         perguntas: d.perguntas,
         paginas,
         contexto: Object.fromEntries(d.perguntas.filter(q => q.camada === 2).map(q => [q.id, respostaInicial(q)])),

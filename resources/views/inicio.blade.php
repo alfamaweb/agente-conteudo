@@ -58,7 +58,7 @@
                                 @else<x-selo :tom="$rotulos[$p->etapa][1]">{{ $rotulos[$p->etapa][0] }}</x-selo>@endif
                             </div>
                             <p class="text-legenda text-texto-2">
-                                {{ $p->etapa === 'textos' && $x['total'] ? "{$x['aprovadas']} de {$x['total']} partes aprovadas" : 'Parou no passo '.($iEtapa + 1).' de '.count($etapas) }}
+                                {{ $p->etapa === 'textos' && $x['total'] ? "{$x['aprovadas']} de {$x['total']} partes aprovadas" : 'Parou no passo '.($iEtapa + 1).' de '.(count($etapas) + 1) }}
                                 • Criado em {{ $p->created_at->setTimezone('America/Sao_Paulo')->format('d/m/Y') }}
                             </p>
                             <div class="h-1.5 w-[260px] max-w-full overflow-hidden rounded-[3px] bg-muted">

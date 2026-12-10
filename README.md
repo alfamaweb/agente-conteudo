@@ -79,6 +79,11 @@ Para criar as credenciais, no Google Cloud Console da conta da Alfama:
 2. **Credenciais › Criar credenciais › ID do cliente OAuth:** tipo **Aplicativo da Web**, com os URIs de redirecionamento `https://<endereço do Gerador>/entrar/google/retorno` e, para testar no computador, `http://localhost:8000/entrar/google/retorno`.
 3. Copie o ID e a chave secreta para o `.env`.
 
+## Prévia no layout
+
+Na tela de textos, o texto novo aparece no print do layout no lugar do texto atual. A cor do fundo e a das letras são lidas do próprio print.
+Quando o mapa traz a posição do campo (`pos`/`posItens`), ela é usada direto. Quando não traz, a tela manda o recorte da seção uma única vez para a IA (rota `posicoes`), que acha onde está o texto de exemplo de cada campo. O resultado fica em `storage/app/projetos/<slug>/posicoes.json`; apagar a entrada de uma seção faz a busca de novo.
+
 ## Onde ficam os dados
 
 - **Banco MariaDB** (`agente_conteudo`): clientes, cadastro da empresa, tipos dos campos, perguntas, respostas, partes geradas, edições, aprovações, link do cliente, usuários e a fila de geração.

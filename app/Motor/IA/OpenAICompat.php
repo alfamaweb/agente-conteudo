@@ -20,13 +20,22 @@ final class OpenAICompat implements ClienteIA
         return $this->modelo;
     }
 
+    private static function conteudo(Pedido $p): string|array
+    {
+        if (! $p->imagens) {
+            return $p->usuario;
+        }
+
+        return [['type' => 'text', 'text' => $p->usuario], ...array_map(fn ($i) => ['type' => 'image_url', 'image_url' => ['url' => "data:{$i['tipo']};base64,{$i['base64']}"]], $p->imagens)];
+    }
+
     public function gerarJSON(Pedido $p): array
     {
         $inicio = microtime(true);
         $sistema = implode("\n\n", array_filter([$p->sistemaFixo, $p->sistemaContexto]));
         $corpo = [
             'model' => $this->modelo,
-            'messages' => [['role' => 'system', 'content' => $sistema], ['role' => 'user', 'content' => $p->usuario]],
+            'messages' => [['role' => 'system', 'content' => $sistema], ['role' => 'user', 'content' => self::conteudo($p)]],
             'response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => $p->tipo, 'schema' => Esquema::paraProvedor($p->esquema), 'strict' => true]],
         ];
         $r = Espera::em429(function () use ($corpo) {

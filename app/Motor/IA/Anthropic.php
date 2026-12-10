@@ -28,7 +28,9 @@ final class Anthropic implements ClienteIA
         }
         $corpo = [
             'model' => $this->modelo, 'max_tokens' => 16000, 'system' => $system,
-            'messages' => [['role' => 'user', 'content' => $p->usuario]],
+            'messages' => [['role' => 'user', 'content' => $p->imagens
+                ? [...array_map(fn ($i) => ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $i['tipo'], 'data' => $i['base64']]], $p->imagens), ['type' => 'text', 'text' => $p->usuario]]
+                : $p->usuario]],
             'output_config' => ['format' => ['type' => 'json_schema', 'schema' => Esquema::paraProvedor($p->esquema)], 'effort' => $p->esforco],
         ];
         $r = Espera::em429(function () use ($corpo) {

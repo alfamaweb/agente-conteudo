@@ -14,6 +14,11 @@ final class Esquema
         return $padrao === null ? ['type' => 'string'] : ['type' => 'string', 'default' => $padrao];
     }
 
+    public static function num(): array
+    {
+        return ['type' => 'number'];
+    }
+
     public static function bool(): array
     {
         return ['type' => 'boolean'];
@@ -73,6 +78,12 @@ final class Esquema
             case 'string':
                 if (! is_string($v)) {
                     throw new ErroResposta("{$caminho}: esperava texto");
+                }
+
+                return $v;
+            case 'number':
+                if (! is_int($v) && ! is_float($v)) {
+                    throw new ErroResposta("{$caminho}: esperava um número");
                 }
 
                 return $v;

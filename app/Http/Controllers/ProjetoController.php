@@ -14,6 +14,7 @@ use App\Servidor\Edicoes;
 use App\Servidor\Fluxo;
 use App\Servidor\Geracao;
 use App\Servidor\Imagens;
+use App\Servidor\Posicoes;
 use App\Servidor\PreparoPerguntas;
 use App\Servidor\Versoes;
 use App\Models\Projeto;
@@ -245,6 +246,18 @@ class ProjetoController
     public function editar(Request $r, string $slug)
     {
         return $this->json(fn () => ['edicao' => Fluxo::editar($this->projeto($slug), Fabrica::doAmbiente(), (string) $r->input('ikey'), (string) $r->input('texto'), $r->has('destino') ? (string) $r->input('destino') : null)]);
+    }
+
+    public function posicoes(Request $r, string $slug)
+    {
+        return $this->json(function () use ($r, $slug) {
+            $jpeg = base64_decode(preg_replace('#^data:image/jpeg;base64,#', '', (string) $r->input('imagem')), true);
+            if ($jpeg === false) {
+                throw new \InvalidArgumentException('Print da seção inválido.');
+            }
+
+            return ['posicoes' => Posicoes::localizar($this->projeto($slug), Fabrica::doAmbiente(), (string) $r->input('secao'), $jpeg)];
+        });
     }
 
     public function desfazer(Request $r, string $slug)

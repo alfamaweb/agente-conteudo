@@ -112,6 +112,47 @@ function espacosDeFoto(img, W, secao, largura, altura, quantos) {
     return saida;
 }
 
+const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+const mediana = lista => {
+    if (!lista.length) return null;
+    return [0, 1, 2].map(i => { const v = lista.map(p => p[i]).sort((a, b) => a - b); return v[v.length >> 1]; });
+};
+
+/** Recorte da seção no tamanho original do print. */
+function recorteDaSecao(img, W, secao) {
+    const r = img.naturalWidth / W;
+    const tela = document.createElement('canvas');
+    tela.width = img.naturalWidth;
+    tela.height = Math.max(1, Math.round(secao.h * r));
+    tela.getContext('2d').drawImage(img, 0, Math.round(secao.y * r), tela.width, tela.height, 0, 0, tela.width, tela.height);
+    return { tela, r };
+}
+
+/** Cor do fundo em volta da caixa e cor das letras dentro dela, para cobrir o texto antigo com o novo. */
+function coresDaCaixa(recorte, secao, pos) {
+    const { tela, r } = recorte;
+    const ctx = tela.getContext('2d', { willReadFrequently: true });
+    const x0 = Math.max(0, Math.floor(pos.x * r) - 4), y0 = Math.max(0, Math.floor((pos.y - secao.y) * r) - 4);
+    const x1 = Math.min(tela.width - 1, Math.ceil((pos.x + pos.w) * r) + 4), y1 = Math.min(tela.height - 1, Math.ceil((pos.y - secao.y + pos.h) * r) + 4);
+    if (x1 - x0 < 4 || y1 - y0 < 4) return null;
+    const px = ctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    const w = px.width, h = px.height, borda = [], dentro = [];
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4, c = [px.data[i], px.data[i + 1], px.data[i + 2]];
+            if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) borda.push(c);
+            else if ((x + y) % 2 === 0) dentro.push(c);
+        }
+    }
+    const fundo = mediana(borda);
+    if (!fundo) return null;
+    const dist = c => Math.abs(c[0] - fundo[0]) + Math.abs(c[1] - fundo[1]) + Math.abs(c[2] - fundo[2]);
+    const longe = dentro.filter(c => dist(c) > 90).sort((a, b) => dist(b) - dist(a));
+    const letra = longe.length ? mediana(longe.slice(0, Math.max(1, Math.ceil(longe.length * 0.4)))) : null;
+    return { fundo: hex(fundo), letra: letra ? hex(letra) : (claro(hex(fundo)) ? '#212529' : '#ffffff') };
+}
+
 /**
  * Editor de uma parte (seção) da página na tela de textos.
  * d: { rota, campos[], foco, pagina {W, img}, secao {id, y, h}, proxima }
@@ -137,19 +178,48 @@ export function editorTextos(d) {
         avisosImagem: {},
         arrastando: null,
         pagImg: {},
+        cores: {},
+        localizando: false,
         LARGURA: 252,
 
         async init() {
+            if (!this.pagina.img || this.secao.y == null || !this.secao.h) return;
+            let img;
+            try { img = await carregar(this.pagina.img); } catch { return; }
             const alvo = this.campos.filter(c => ['I', 'C'].includes(c.k) && !c.pos && !/fundo/i.test(c.nome) && tamanhoPx(c.tamanho?.computador));
-            if (!alvo.length || !this.pagina.img || this.secao.y == null || !this.secao.h) return;
             try {
-                const img = await carregar(this.pagina.img);
                 for (const fkey of [...new Set(alvo.map(c => c.fkey))]) {
                     const itens = alvo.filter(c => c.fkey === fkey).sort((a, b) => a.item - b.item);
                     const t = tamanhoPx(itens[0].tamanho.computador);
                     espacosDeFoto(img, this.pagina.W, this.secao, t.w, t.h, itens.length).forEach((pos, i) => { itens[i].pos = pos; });
                 }
             } catch {}
+            const recorte = recorteDaSecao(img, this.pagina.W, this.secao);
+            if (this.secao.localizar) await this.localizar(recorte);
+            this.medirCores(recorte);
+        },
+        async localizar(recorte) {
+            this.localizando = true;
+            try {
+                const escala = Math.min(1, 1280 / recorte.tela.width);
+                const menor = document.createElement('canvas');
+                menor.width = Math.round(recorte.tela.width * escala);
+                menor.height = Math.round(recorte.tela.height * escala);
+                menor.getContext('2d').drawImage(recorte.tela, 0, 0, menor.width, menor.height);
+                const r = await window.enviar(`${this.rota}/posicoes`, { secao: this.secao.id, imagem: menor.toDataURL('image/jpeg', 0.85) });
+                for (const [fkey, lista] of Object.entries(r.posicoes ?? {})) {
+                    this.campos.filter(c => c.fkey === fkey && !c.pos).forEach(c => { if (lista[c.item - 1]) c.pos = lista[c.item - 1]; });
+                }
+            } catch {}
+            this.localizando = false;
+        },
+        medirCores(recorte) {
+            const cores = {};
+            for (const c of this.campos) {
+                if (!c.pos || !['T', 'B'].includes(c.k)) continue;
+                try { const k = coresDaCaixa(recorte, this.secao, c.pos); if (k) cores[c.ikey] = k; } catch {}
+            }
+            this.cores = cores;
         },
         campo(ikey) { return this.campos.find(c => c.ikey === ikey); },
         mudou(ikey) {
@@ -244,7 +314,7 @@ export function editorTextos(d) {
             const texto = c => this.rascunho[c.ikey]?.texto ?? c.texto ?? '';
             const comPos = this.campos.filter(c => c.pos && texto(c).trim()).map(c => ({ ikey: c.ikey, pos: c.pos, texto: texto(c) }));
             const semPos = this.campos.filter(c => !c.pos && ['T', 'B'].includes(c.k) && c.item === 1 && texto(c).trim());
-            if (!semPos.length) return comPos;
+            if (!semPos.length || comPos.length) return comPos;
             const W = this.pagina.W;
             const largura = W * 0.5;
             const x = W * 0.06;
@@ -271,12 +341,15 @@ export function editorTextos(d) {
         },
         estiloTexto(item, escala, y0) {
             const p = item.pos;
+            const cor = this.cores[item.ikey];
             return {
                 left: `${p.x * escala - 3}px`, top: `${(p.y - y0) * escala - 2}px`, width: `${p.w * escala + 6}px`, minHeight: `${p.h * escala + 4}px`,
                 padding: '2px 3px', borderRadius: '3px',
-                background: claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)',
-                backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
-                color: p.cor ?? '#212529', fontSize: `${Math.max((p.fs ?? 16) * escala, 4)}px`, fontWeight: p.peso ?? 400,
+                ...(cor ? { background: cor.fundo } : {
+                    background: claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)',
+                    backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+                }),
+                color: p.cor ?? cor?.letra ?? '#212529', fontSize: `${Math.max((p.fs ?? 16) * escala, 4)}px`, fontWeight: p.peso ?? 400,
                 fontFamily: FONTES[p.fonte ?? ''] ?? 'inherit',
                 lineHeight: 1.12, textAlign: p.alinhar ?? 'left', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
             };

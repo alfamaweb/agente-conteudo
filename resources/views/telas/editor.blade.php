@@ -24,7 +24,7 @@
     $dados = [
         'rota' => $rota, 'campos' => $secao['campos'], 'foco' => $editaveis[0]['ikey'] ?? null,
         'pagina' => ['W' => $pagina['W'], 'img' => $pagina['img'] ? "{$rota}/captura/{$pagina['img']}" : null, 'nome' => $pagina['nome']],
-        'secao' => ['id' => $secao['id'], 'y' => $secao['y'], 'h' => $secao['h'], 'nome' => $secao['nome']],
+        'secao' => ['id' => $secao['id'], 'y' => $secao['y'], 'h' => $secao['h'], 'nome' => $secao['nome'], 'localizar' => $secao['localizar'] ?? false],
         'proxima' => $proxima ? $link($proxima['id']) : null,
     ];
     $pedidos = ['mais_curto' => 'Mais curto', 'mais_simples' => 'Mais simples', 'outra_versao' => 'Outra versão'];
@@ -220,7 +220,8 @@
                     </template>
                     <span class="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-legenda text-white opacity-80 group-hover:opacity-100">🔍 Ver maior</span>
                 </button>
-                <p x-show="noLayout().length" class="text-legenda text-texto-apoio">Prévia aproximada: fonte e cor parecidas com as do layout. Muda enquanto você digita.</p>
+                <p x-show="localizando" x-cloak class="text-legenda text-texto-apoio">Procurando no layout onde fica cada texto…</p>
+                <p x-show="!localizando && noLayout().length" class="text-legenda text-texto-apoio">O texto novo aparece no lugar do texto atual do layout. Muda enquanto você digita.</p>
             @else
                 <div class="flex h-32 w-full items-center justify-center rounded-ctl bg-muted text-legenda text-texto-apoio">Sem recorte do layout</div>
             @endif

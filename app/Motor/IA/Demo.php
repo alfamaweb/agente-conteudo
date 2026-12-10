@@ -53,6 +53,7 @@ final class Demo implements ClienteIA
             'corrigir' => $this->corrigir($u),
             'ajustar' => $this->ajustar($u),
             'palavras' => $this->palavras($u),
+            'posicoes' => ['campos' => []],
             'resumo' => ['resumo' => 'Resumo de demonstração: a empresa atende o seu público com cuidado e atenção.'],
             default => throw new \RuntimeException("provedor demo não conhece o pedido \"{$p->tipo}\""),
         };

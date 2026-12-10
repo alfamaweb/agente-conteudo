@@ -344,6 +344,7 @@ final class Fluxo
         $enviadas = Imagens::lista($p);
         $quantidades = self::base($p)['quantidades'] ?? [];
         $palavras = self::palavrasChave($p);
+        $achadas = Posicoes::ler($p);
         $ctxSeo = ['base' => ['palavrasChave' => $palavras], 'campos' => array_values($porFkey)];
         $paginas = [];
         foreach ($schema['pages'] as $pg) {
@@ -370,7 +371,7 @@ final class Fluxo
                         'botaoInterno' => $f['k'] === 'B' && ($f['lk']['t'] ?? null) === 'int',
                         'texto' => $c['texto'] ?? null, 'destino' => $c['destino'] ?? null, 'porque' => $c['porque'] ?? null,
                         'situacao' => $c['situacao'], 'alertas' => $c['alertas'] ?? [],
-                        'pos' => self::posicaoDoItem($f, $item),
+                        'pos' => self::posicaoDoItem($f, $item) ?? ($achadas[$id][$c['fkey']][$item - 1] ?? null),
                     ];
                     if (in_array($f['k'], ['I', 'C'], true)) {
                         $v['tamanho'] = ['computador' => $f['d'] ?? null, 'celular' => $f['m'] ?? null, 'formato' => $f['f'] ?? null, 'dica' => $f['desc'] ?? null];
@@ -395,6 +396,7 @@ final class Fluxo
                 $secoes[] = [
                     'id' => $id, 'nome' => $s['nome'], 'y' => $s['y'] ?? null, 'h' => $s['h'] ?? null, 'aprovada' => isset($aprovadas[$id]),
                     'status' => $r['status'], 'erro' => $r['erro'] ?? null, 'sugestoes' => $r['sugestoesImagem'], 'campos' => $campos,
+                    'localizar' => ! array_key_exists($id, $achadas) && collect($campos)->contains(fn ($c) => $c['editavel'] && ! $c['pos']),
                     'busca' => $alvoSeo && in_array($alvoSeo, array_column($campos, 'ikey'), true) ? ['palavra' => $palavras[$pg['id']], 'ikey' => $alvoSeo] : null,
                 ];
             }

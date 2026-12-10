@@ -129,28 +129,86 @@ function recorteDaSecao(img, W, secao) {
     return { tela, r };
 }
 
-/** Cor do fundo em volta da caixa e cor das letras dentro dela, para cobrir o texto antigo com o novo. */
-function coresDaCaixa(recorte, secao, pos) {
-    const { tela, r } = recorte;
-    const ctx = tela.getContext('2d', { willReadFrequently: true });
-    const x0 = Math.max(0, Math.floor(pos.x * r) - 4), y0 = Math.max(0, Math.floor((pos.y - secao.y) * r) - 4);
-    const x1 = Math.min(tela.width - 1, Math.ceil((pos.x + pos.w) * r) + 4), y1 = Math.min(tela.height - 1, Math.ceil((pos.y - secao.y + pos.h) * r) + 4);
-    if (x1 - x0 < 4 || y1 - y0 < 4) return null;
-    const px = ctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-    const w = px.width, h = px.height, borda = [], dentro = [];
-    for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-            const i = (y * w + x) * 4, c = [px.data[i], px.data[i + 1], px.data[i + 2]];
-            if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) borda.push(c);
-            else if ((x + y) % 2 === 0) dentro.push(c);
-        }
+/** Pixels da seção inteira, para ler cores e medir o texto do layout. */
+function pixelsDaSecao(recorte) {
+    const { tela } = recorte;
+    return tela.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, tela.width, tela.height);
+}
+
+const cor = (px, x, y) => { const i = (y * px.width + x) * 4; return [px.data[i], px.data[i + 1], px.data[i + 2]]; };
+const distancia = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+
+function anel(px, x0, y0, x1, y1, folga) {
+    const pontos = [];
+    const X0 = Math.max(0, x0 - folga), Y0 = Math.max(0, y0 - folga), X1 = Math.min(px.width - 1, x1 + folga), Y1 = Math.min(px.height - 1, y1 + folga);
+    for (let x = X0; x <= X1; x += 2) { pontos.push(cor(px, x, Y0), cor(px, x, Y1)); }
+    for (let y = Y0; y <= Y1; y += 2) { pontos.push(cor(px, X0, y), cor(px, X1, y)); }
+    return pontos;
+}
+
+/** Entre as faixas de linhas com texto, a que mais encosta na caixa [a, b] (ou a mais perto dela). */
+function faixaDeTexto(inicio, fim, pulo, temTexto, a, b) {
+    const faixas = [];
+    let atual = null, vazio = 0;
+    for (let y = inicio; y <= fim; y++) {
+        if (temTexto(y)) {
+            if (atual && vazio <= pulo) atual[1] = y; else { atual = [y, y]; faixas.push(atual); }
+            vazio = 0;
+        } else vazio++;
     }
+    if (!faixas.length) return null;
+    const nota = ([c, d]) => Math.min(b, d) - Math.max(a, c);
+    return faixas.reduce((m, f) => (nota(f) > nota(m) ? f : m));
+}
+
+/**
+ * Ajusta a caixa achada pela IA às letras de verdade do print: cresce para cima, para baixo e para os lados
+ * enquanto encontra pixels de texto perto da borda, pulando o espaço entre linhas e entre palavras.
+ * Devolve a caixa em pixels do recorte e as cores do fundo e das letras.
+ */
+function medirCaixa(px, recorte, secao, pos) {
+    const r = recorte.r;
+    let x0 = Math.max(0, Math.floor(pos.x * r)), y0 = Math.max(0, Math.floor((pos.y - secao.y) * r));
+    let x1 = Math.min(px.width - 1, Math.ceil((pos.x + pos.w) * r)), y1 = Math.min(px.height - 1, Math.ceil((pos.y - secao.y + pos.h) * r));
+    if (x1 - x0 < 3 || y1 - y0 < 3) return null;
+    const borda = anel(px, x0, y0, x1, y1, 4);
     const fundo = mediana(borda);
-    if (!fundo) return null;
-    const dist = c => Math.abs(c[0] - fundo[0]) + Math.abs(c[1] - fundo[1]) + Math.abs(c[2] - fundo[2]);
-    const longe = dentro.filter(c => dist(c) > 90).sort((a, b) => dist(b) - dist(a));
-    const letra = longe.length ? mediana(longe.slice(0, Math.max(1, Math.ceil(longe.length * 0.4)))) : null;
-    return { fundo: hex(fundo), letra: letra ? hex(letra) : (claro(hex(fundo)) ? '#212529' : '#ffffff') };
+    const liso = borda.filter(c => distancia(c, fundo) < 40).length / borda.length > 0.6;
+    let fs = pos.fs ?? 16;
+    const letraPx = fs * r;
+    const temTexto = (xa, ya, xb, yb) => {
+        let n = 0;
+        for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (distancia(cor(px, x, y), fundo) > 90 && ++n > 1) return true;
+        return false;
+    };
+    if (liso) {
+        const crescer = (limite, pulo, linha) => {
+            let ultimo = 0, vazio = 0;
+            for (let d = 1; d <= limite; d++) {
+                if (linha(d)) { ultimo = d; vazio = 0; } else if (++vazio > pulo) break;
+            }
+            return ultimo;
+        };
+        const lh = Math.max(4, letraPx * 1.3);
+        const linhas = Math.max(1, Math.round((y1 - y0) / lh));
+        const faixa = faixaDeTexto(Math.max(0, y0 - Math.round(Math.max(lh * 1.2, (y1 - y0) * 0.6))), Math.min(px.height - 1, y1 + Math.round(Math.max(lh * 1.2, (y1 - y0) * 0.6))), Math.round(lh * 0.45), y => temTexto(x0, y, x1, y), y0, y1);
+        if (faixa) {
+            [y0, y1] = faixa;
+            fs = Math.max(fs * 0.7, Math.min(fs * 1.5, (y1 - y0) / r / (linhas * 1.2 - 0.4)));
+        }
+        const dir = crescer(Math.round(letraPx * 6), Math.round(letraPx * 0.45), d => x1 + d < px.width && temTexto(x1 + d, y0, x1 + d, y1));
+        const esq = crescer(Math.round(letraPx * 4), Math.round(letraPx * 0.35), d => x0 - d >= 0 && temTexto(x0 - d, y0, x0 - d, y1));
+        x1 += dir; x0 -= esq;
+    }
+    const dentro = [];
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const c = cor(px, x, y); if (distancia(c, fundo) > 90) dentro.push(c); }
+    dentro.sort((a, b) => distancia(b, fundo) - distancia(a, fundo));
+    const letra = dentro.length ? mediana(dentro.slice(0, Math.max(1, Math.ceil(dentro.length * 0.4)))) : null;
+    const fundoFinal = liso ? mediana(anel(px, x0, y0, x1, y1, 4)) : fundo;
+    return {
+        caixa: { x: x0 / r, y: secao.y + y0 / r, w: (x1 - x0) / r, h: (y1 - y0) / r, fs },
+        fundo: hex(fundoFinal), letra: letra ? hex(letra) : (claro(hex(fundoFinal)) ? '#212529' : '#ffffff'),
+    };
 }
 
 /**
@@ -215,9 +273,11 @@ export function editorTextos(d) {
         },
         medirCores(recorte) {
             const cores = {};
+            let px;
+            try { px = pixelsDaSecao(recorte); } catch { return; }
             for (const c of this.campos) {
                 if (!c.pos || !['T', 'B'].includes(c.k)) continue;
-                try { const k = coresDaCaixa(recorte, this.secao, c.pos); if (k) cores[c.ikey] = k; } catch {}
+                try { const k = medirCaixa(px, recorte, this.secao, c.pos); if (k) cores[c.ikey] = k; } catch {}
             }
             this.cores = cores;
         },
@@ -340,11 +400,12 @@ export function editorTextos(d) {
             return { left: `${p.x * escala}px`, top: `${(p.y - y0) * escala}px`, width: `${p.w * escala}px`, height: `${p.h * escala}px` };
         },
         estiloTexto(item, escala, y0) {
-            const p = item.pos;
             const cor = this.cores[item.ikey];
+            const p = cor ? { ...item.pos, ...cor.caixa } : item.pos;
+            const folga = cor ? Math.max(2, (p.fs ?? 16) * escala * 0.25) : 3;
             return {
-                left: `${p.x * escala - 3}px`, top: `${(p.y - y0) * escala - 2}px`, width: `${p.w * escala + 6}px`, minHeight: `${p.h * escala + 4}px`,
-                padding: '2px 3px', borderRadius: '3px',
+                left: `${p.x * escala - folga}px`, top: `${(p.y - y0) * escala - folga}px`, width: `${p.w * escala + folga * 2}px`, minHeight: `${p.h * escala + folga * 2}px`,
+                padding: `${folga}px`, borderRadius: '3px',
                 ...(cor ? { background: cor.fundo } : {
                     background: claro(p.cor) ? 'rgba(20,24,20,.55)' : 'rgba(255,255,255,.72)',
                     backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',

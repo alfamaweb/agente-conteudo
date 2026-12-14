@@ -55,6 +55,7 @@ class TelasTest extends TestCase
         $this->postJson("/p/{$p->slug}/gerar")->assertOk()->assertJson(['estado' => 'iniciada']);
         $this->getJson("/p/{$p->slug}/estado")->assertOk()->assertJson(['estado' => 'concluido']);
         $this->get("/p/{$p->slug}/textos")->assertOk()->assertSee('Seus textos estão prontos!')->assertSee('Partes da página')->assertSee('Continuar para aprovação');
+        $this->get("/p/{$p->slug}/textos?pagina=home&parte=home.2")->assertOk()->assertSee('Escolher na biblioteca de ícones');
 
         $this->postJson("/p/{$p->slug}/aprovar", ['secao' => 'home.1', 'aprovar' => true])->assertOk();
         $this->get("/p/{$p->slug}/textos")->assertDontSee('Tudo aprovado!');

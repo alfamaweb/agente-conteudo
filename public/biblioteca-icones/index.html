@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca Universal de Ícones</title>
+<link rel="stylesheet" href="app.css">
+<style>body.embed #dcode,body.embed #dfav,body.embed #selbar,body.embed .newcol,body.embed .side-h,body.embed #mynav,body.embed #ddlpng{display:none!important}</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Categorias">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>Ícones</b><small id="count"></small></div></div>
+    <nav id="catnav"></nav>
+    <div class="side-h">Minhas listas</div>
+    <nav id="mynav"></nav>
+    <form id="newcol" class="newcol"><input id="newcolname" placeholder="Nova coleção" aria-label="Nome da nova coleção"><button>+</button></form>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="search"><svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+        <input id="q" type="search" placeholder="Buscar em todas as categorias: piscina, dente, pix, calendário…" aria-label="Buscar ícones" autofocus></div>
+      <div class="seg" id="famseg" role="radiogroup" aria-label="Estilo"></div>
+    </header>
+    <section class="tools" aria-label="Personalização">
+      <label>Cor <input type="color" id="color" value="#1f2937"></label>
+      <label>Tamanho <input type="range" id="size" min="16" max="96" value="40"><output id="sizeo">40</output></label>
+      <label>Contêiner <select id="cont"><option value="none">Livre</option><option value="square">Quadrado</option><option value="rounded">Arredondado</option><option value="circle">Circular</option></select></label>
+      <label>Fundo <select id="contmode"><option value="soft">Suave</option><option value="solid">Sólido</option></select></label>
+      <label>Cor do fundo <input type="color" id="bg" value="#e0e7ff"></label>
+      <label>Pontas <select id="finish"><option value="0">Padrão</option><option value="5">Suaves</option><option value="12">Arredondadas</option></select></label>
+      <label>Visualizar em <select id="stage"><option value="light">Claro</option><option value="dark">Escuro</option><option value="checker">Xadrez</option><option value="brand">Cor da marca</option></select></label>
+    </section>
+    <div id="chips" class="chips" aria-label="Conceitos"></div>
+    <div id="info" class="info"></div>
+    <div id="grid" class="grid stage-light" role="list"></div>
+    <div class="more"><button id="more" hidden>Carregar mais</button></div>
+  </main>
+</div>
+
+<div id="selbar" class="selbar" hidden>
+  <b id="selcount"></b>
+  <select id="addto"><option value="">Adicionar à coleção…</option></select>
+  <button id="selsprite">Baixar sprite SVG</button>
+  <button id="selcopy">Copiar SVGs</button>
+  <button id="selclear" class="ghost">Limpar</button>
+</div>
+
+<aside id="detail" class="detail" hidden aria-label="Detalhes do ícone">
+  <button class="x" id="dclose" aria-label="Fechar">×</button>
+  <h2 id="dtitle"></h2>
+  <p class="path" id="dpath"></p>
+  <div class="dprev stage-light" id="dprev"></div>
+  <div class="dacts">
+    <button id="dcopy" class="pri">Copiar SVG</button>
+    <button id="ddlsvg">Baixar SVG</button>
+    <button id="ddlpng">Baixar PNG</button>
+    <button id="dfav">☆ Favoritar</button>
+    <button id="dins">Inserir no editor</button>
+    <button id="dcode">Copiar shortcode WP</button>
+  </div>
+  <div class="dopts">
+    <label>Título acessível (opcional) <input id="atitle" placeholder="Ex.: Piscina"></label>
+    <label class="chk"><input type="checkbox" id="cur" checked> Herdar cor do CSS (currentColor)</label>
+    <label>PNG <select id="pngsize"><option>128</option><option selected>256</option><option>512</option><option>1024</option></select> px</label>
+  </div>
+  <h3>Comparar famílias visuais</h3>
+  <div id="dcompare" class="compare"></div>
+  <h3>Contêineres</h3>
+  <div id="dcont" class="compare"></div>
+  <h3>Código</h3>
+  <textarea id="dcodeview" readonly spellcheck="false"></textarea>
+</aside>
+<div id="toast" class="toast" role="status"></div>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+<script>if(document.body.classList.contains('embed')){const b=document.getElementById('dins');b.textContent='Usar este ícone';b.classList.add('pri');document.getElementById('dcopy').classList.remove('pri')}</script>
+</body>
+</html>

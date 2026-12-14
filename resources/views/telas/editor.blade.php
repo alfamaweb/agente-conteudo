@@ -60,6 +60,7 @@
                 @php($ik = $c['ikey'])
                 @if (in_array($c['k'], ['I', 'C'], true))
                     @php($t = $c['tamanho'] ?? [])
+                    @php($ehIcone = $c['k'] === 'C' || preg_match('/[íi]cone/iu', $c['nome']))
                     @php($celularSeparado = ! empty($t['celular']) && stripos($t['celular'], 'mesmo') === false)
                     @if ($paginado && $c['item'] === 1)
                         <div class="flex flex-col gap-2">
@@ -100,6 +101,9 @@
                                             <p class="truncate text-pequeno font-medium text-texto">{{ $atualImg['nome'] }}</p>
                                             <p class="text-legenda text-texto-apoio">{{ $kb($atualImg['bytes']) }}</p>
                                         </div>
+                                        @if ($ehIcone)
+                                            <button type="button" class="rounded-ctl px-2 py-1 text-legenda font-medium uppercase text-primaria hover:bg-primaria-suave" @click="abrirBiblioteca(@js($ik), @js($versao))">Biblioteca</button>
+                                        @endif
                                         <label class="cursor-pointer rounded-ctl px-2 py-1 text-legenda font-medium uppercase text-primaria hover:bg-primaria-suave">
                                             Trocar
                                             <input type="file" accept="image/*,.ico,.svg" class="sr-only" @change="enviarImagem(@js($ik), @js($versao), $event.target.files[0])">
@@ -114,6 +118,11 @@
                                         <span class="text-legenda text-texto-apoio">ou arraste o arquivo para cá{{ $recomendado ? " · ideal: {$recomendado}" : '' }}</span>
                                         <input type="file" accept="image/*,.ico,.svg" class="sr-only" @change="enviarImagem(@js($ik), @js($versao), $event.target.files[0])">
                                     </label>
+                                    @if ($ehIcone)
+                                        <button type="button" class="flex items-center justify-center gap-2 rounded-ctl border border-borda bg-surface px-4 py-2.5 text-corpo font-medium text-texto hover:border-primaria hover:text-primaria" @click="abrirBiblioteca(@js($ik), @js($versao))">
+                                            <x-icone nome="chip-sparkles" /> Escolher na biblioteca de ícones
+                                        </button>
+                                    @endif
                                 @endif
                                 <p x-show="avisosImagem[@js($kv)]" x-cloak class="text-legenda text-atencao" x-text="avisosImagem[@js($kv)]"></p>
                                 <p x-show="erros[@js($kv)]" x-cloak class="text-legenda text-erro" x-text="erros[@js($kv)]"></p>
@@ -252,6 +261,20 @@
         @endif
     </aside>
 
+    <template x-teleport="body">
+        <div x-show="biblioteca" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,23,42,0.55)] p-4" @keydown.escape.window="biblioteca = null">
+            <div class="flex h-[88vh] w-full max-w-[1180px] flex-col overflow-hidden rounded-card bg-surface shadow-[0px_12px_32px_rgba(0,0,0,0.25)]" @click.outside="biblioteca = null">
+                <div class="flex items-center justify-between gap-4 border-b border-borda px-5 py-3">
+                    <div>
+                        <p class="text-grande font-medium text-texto">Biblioteca de ícones</p>
+                        <p class="text-legenda text-texto-2">Busque, escolha o estilo e a cor, clique no ícone e depois em "Usar este ícone".</p>
+                    </div>
+                    <button type="button" class="{{ $bt::botao('secundario') }}" @click="biblioteca = null">Fechar</button>
+                </div>
+                <template x-if="bibliotecaAberta"><iframe src="/biblioteca-icones/index.html?embed=1" title="Biblioteca de ícones" class="w-full flex-1 border-0"></iframe></template>
+            </div>
+        </div>
+    </template>
     <template x-teleport="body">
         <div x-show="lupa" x-cloak x-transition.opacity.duration.200ms class="fixed inset-0 z-50 flex flex-col bg-black/80" @click="lupa = false" @keydown.escape.window="lupa = false" role="dialog" aria-modal="true">
             <div class="flex items-center justify-between gap-4 px-6 py-3 text-white" @click.stop>

@@ -273,9 +273,12 @@ export function editorTextos(d) {
         pagImg: {},
         cores: {},
         localizando: false,
+        biblioteca: null,
+        bibliotecaAberta: false,
         LARGURA: 252,
 
         async init() {
+            window.addEventListener('message', e => this.receberIcone(e));
             if (!this.pagina.img || this.secao.y == null || !this.secao.h) return;
             let img;
             try { img = await carregar(this.pagina.img); } catch { return; }
@@ -381,6 +384,18 @@ export function editorTextos(d) {
                 sim && this.proxima ? window.atualizarTela(this.proxima, true) : window.atualizarTela());
         },
 
+        abrirBiblioteca(ikey, versao) {
+            this.biblioteca = { ikey, versao };
+            this.bibliotecaAberta = true;
+        },
+        receberIcone(e) {
+            const d = e.data;
+            if (e.origin !== location.origin || d?.source !== 'icon-library' || d.type !== 'insert' || !this.biblioteca || !d.svg) return;
+            const { ikey, versao } = this.biblioteca;
+            this.biblioteca = null;
+            const nome = `icone-${String(d.name).replace(/[^a-z0-9-]/gi, '')}-${String(d.family).replace(/[^a-z]/gi, '')}.svg`;
+            this.enviarImagem(ikey, versao, new File([d.svg], nome, { type: 'image/svg+xml' }));
+        },
         async enviarImagem(ikey, versao, arquivo) {
             if (!arquivo) return;
             const f = new FormData();

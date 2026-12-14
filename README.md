@@ -84,6 +84,10 @@ Para criar as credenciais, no Google Cloud Console da conta da Alfama:
 Na tela de textos, o texto novo aparece no print do layout no lugar do texto atual. A cor do fundo e a das letras são lidas do próprio print.
 Quando o mapa traz a posição do campo (`pos`/`posItens`), ela é usada direto. Quando não traz, a tela manda o recorte da seção uma única vez para a IA (rota `posicoes`), que acha onde está o texto de exemplo de cada campo. O resultado fica em `storage/app/projetos/<slug>/posicoes-v2.json`; apagar a entrada de uma seção faz a busca de novo.
 
+## Biblioteca de ícones
+
+Nos campos de ícone do mapa (tipo `C` ou com "ícone" no nome), além de enviar uma imagem, dá para escolher um ícone na biblioteca. Ela fica em `public/biblioteca-icones/` (catálogo estático com 1.667 ícones em 6 estilos, desenhos Phosphor e Tabler, licença MIT nos arquivos `LICENSE-*`) e abre numa janela dentro da tela de textos. O ícone escolhido é salvo como SVG na imagem do campo, então segue no Word, no pacote do WordPress e no zip de imagens como qualquer outra imagem. Para atualizar a biblioteca, troque o conteúdo da pasta pelo `site/` de um catálogo novo, mantendo o bloco `<style>` e o `<script>` do modo `embed` no `index.html`.
+
 ## Onde ficam os dados
 
 - **Banco MariaDB** (`agente_conteudo`): clientes, cadastro da empresa, tipos dos campos, perguntas, respostas, partes geradas, edições, aprovações, link do cliente, usuários e a fila de geração.

@@ -56,11 +56,21 @@ TXT;
     }
 
     /** @return array{palavras: array<string, string>, uso: array} */
-    public static function sugerir(array $perfil, array $schema, ClienteIA $ia): array
+    public static function sugerir(array $perfil, array $schema, ClienteIA $ia, ?string $pagina = null, array $atuais = []): array
     {
         $paginas = self::paginas($schema);
+        if ($pagina !== null) {
+            $paginas = array_values(array_filter($paginas, fn ($p) => $p['id'] === $pagina));
+            if (! $paginas) {
+                throw new \InvalidArgumentException('Página desconhecida.');
+            }
+        }
         $linhas = array_map(fn ($p) => "- {$p['id']} | {$p['nome']} | seções: ".implode(', ', $p['secoes']), $paginas);
         $usuario = "Empresa:\n".Perfil::texto($perfil)."\n\nPáginas do site (id | nome | seções):\n".implode("\n", $linhas);
+        $usadas = array_values(array_filter(array_map(fn ($v) => trim((string) $v), $atuais)));
+        if ($pagina !== null && $usadas) {
+            $usuario .= "\n\nSugira uma busca diferente para esta página. Não repita nenhuma destas, que já estão em uso ou foram descartadas: \"".implode('", "', $usadas).'".';
+        }
         $r = $ia->gerarJSON(new Pedido('palavras', self::SISTEMA_SUGESTAO, $usuario,
             Esquema::obj(['paginas' => Esquema::lista(Esquema::obj(['pagina' => Esquema::str(), 'busca' => Esquema::str()]))]), esforco: 'low'));
         $chave = fn (string $t) => Str::lower(Str::ascii(trim($t)));

@@ -240,7 +240,7 @@
                 x-data="{
                     texto: @js($resumo),
                     palavras: @js((object) array_merge(array_fill_keys(array_column($paginas, 'id'), ''), $palavras)),
-                    sugerindo: false, erroSugestao: '',
+                    sugerindo: false, erroSugestao: '', sugerindoPg: null, descartadas: {},
                     get vazias() { return Object.values(this.palavras).every(v => !v.trim()) },
                     async sugerir(todas = true) {
                         this.sugerindo = true; this.erroSugestao = '';
@@ -249,6 +249,17 @@
                         if (r.erro) { this.erroSugestao = r.erro; return; }
                         if (!Object.keys(r.palavras || {}).length) { this.erroSugestao = 'O Gerador não conseguiu sugerir agora. Preencha do seu jeito ou tente de novo.'; return; }
                         for (const [id, v] of Object.entries(r.palavras)) if (todas || !this.palavras[id]?.trim()) this.palavras[id] = v;
+                    },
+                    async sugerirUma(id) {
+                        const atual = this.palavras[id]?.trim();
+                        if (atual) (this.descartadas[id] ??= []).push(atual);
+                        this.sugerindoPg = id; this.erroSugestao = '';
+                        const atuais = [...Object.values(this.palavras), ...(this.descartadas[id] ?? [])].filter(v => v?.trim());
+                        const r = await window.enviar('/{{ $base }}/{{ $p->slug }}/palavras/sugerir', { pagina: id, atuais });
+                        this.sugerindoPg = null;
+                        if (r.erro) { this.erroSugestao = r.erro; return; }
+                        if (!r.palavras?.[id]) { this.erroSugestao = 'O Gerador não conseguiu sugerir outra agora. Tente de novo ou escreva do seu jeito.'; return; }
+                        this.palavras[id] = r.palavras[id];
                     },
                 }"
                 x-init="if (vazias && @js((bool) $paginas)) sugerir(false)">
@@ -309,10 +320,17 @@
                         </div>
                         <div class="mt-4 flex flex-col">
                             @foreach ($paginas as $pg)
-                                <label class="grid grid-cols-1 items-center gap-2 border-t border-borda py-2.5 md:grid-cols-[180px_1fr]">
-                                    <span class="text-corpo text-texto-2">{{ $pg['nome'] }}</span>
-                                    <input name="palavras[{{ $pg['id'] }}]" x-model="palavras[@js($pg['id'])]" maxlength="{{ \App\Motor\Gerar\Seo::MAX }}" placeholder="Ex.: arquiteto em aracaju" class="{{ \App\View\Ui::ENTRADA }}">
-                                </label>
+                                <div class="grid grid-cols-1 items-center gap-2 border-t border-borda py-2.5 md:grid-cols-[180px_1fr]">
+                                    <label for="palavra-{{ $pg['id'] }}" class="text-corpo text-texto-2">{{ $pg['nome'] }}</label>
+                                    <div class="relative">
+                                        <input id="palavra-{{ $pg['id'] }}" name="palavras[{{ $pg['id'] }}]" x-model="palavras[@js($pg['id'])]" maxlength="{{ \App\Motor\Gerar\Seo::MAX }}" placeholder="Ex.: arquiteto em aracaju" class="{{ \App\View\Ui::ENTRADA }} pr-12" :class="sugerindoPg === @js($pg['id']) && 'animate-pulse text-texto-apoio'">
+                                        <button type="button" @click="sugerirUma(@js($pg['id']))" :disabled="sugerindo || sugerindoPg !== null"
+                                            class="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-ctl text-primaria hover:bg-primaria-suave disabled:opacity-50"
+                                            :title="palavras[@js($pg['id'])]?.trim() ? 'Gerar outra sugestão para esta página' : 'Sugerir para esta página'" aria-label="Gerar outra sugestão para {{ $pg['nome'] }}">
+                                            <span :class="sugerindoPg === @js($pg['id']) && 'animate-spin'" class="flex"><x-icone nome="chip-sparkles" /></span>
+                                        </button>
+                                    </div>
+                                </div>
                             @endforeach
                         </div>
                         <p x-show="erroSugestao" x-cloak class="mt-2 text-legenda text-erro" x-text="erroSugestao"></p>

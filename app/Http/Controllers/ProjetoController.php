@@ -95,11 +95,13 @@ class ProjetoController
 
     public function sugerirPalavras(Request $r, string $slug)
     {
-        return $this->json(function () use ($slug) {
+        return $this->json(function () use ($r, $slug) {
             $p = $this->projeto($slug);
             $perfil = Fluxo::perfil($p) ?? throw new \RuntimeException('Preencha o cadastro da empresa primeiro.');
+            $pagina = $r->filled('pagina') ? (string) $r->input('pagina') : null;
+            $atuais = array_slice(array_map('strval', (array) $r->input('atuais', [])), 0, 60);
 
-            return ['palavras' => Seo::sugerir($perfil, $p->schema(), Fabrica::doAmbiente())['palavras']];
+            return ['palavras' => Seo::sugerir($perfil, $p->schema(), Fabrica::doAmbiente(), $pagina, $atuais)['palavras']];
         });
     }
 

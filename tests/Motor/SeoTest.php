@@ -107,4 +107,16 @@ class SeoTest extends TestCase
         $r = Seo::sugerir(self::ctx()['base']['perfil'], self::schema(), $ia);
         $this->assertSame(['home' => 'arquiteto em aracaju', 'contato' => 'contato arquiteto aracaju'], $r['palavras']);
     }
+
+    public function test_sugere_de_novo_so_uma_pagina_sem_repetir_as_buscas(): void
+    {
+        $ia = new Falso(['palavras' => [['paginas' => [['pagina' => 'contato', 'busca' => 'Falar com arquiteto em aracaju']]]]]);
+        $r = Seo::sugerir(self::ctx()['base']['perfil'], self::schema(), $ia, 'contato', ['arquiteto em aracaju', 'contato arquiteto aracaju']);
+
+        $this->assertSame(['contato' => 'falar com arquiteto em aracaju'], $r['palavras']);
+        $this->assertStringNotContainsString('home | Home', $ia->chamadas[0]['usuario']);
+        $this->assertStringContainsString('"contato arquiteto aracaju"', $ia->chamadas[0]['usuario']);
+        $this->expectException(\InvalidArgumentException::class);
+        Seo::sugerir(self::ctx()['base']['perfil'], self::schema(), $ia, 'nao-existe');
+    }
 }

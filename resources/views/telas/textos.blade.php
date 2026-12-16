@@ -53,7 +53,7 @@
                         <div class="flex flex-col gap-5">
                             <div class="flex flex-col gap-2">
                                 <div class="flex items-center justify-between gap-3 text-corpo">
-                                    <span class="font-medium text-texto" x-text="e.estado === 'na_fila' ? 'Preparando a escrita…' : `Escrevendo: ${atual?.nome ?? '…'} (parte ${parteAtual} de ${total})`"></span>
+                                    <span class="font-medium text-texto" x-text="esperando ? 'Preparando a escrita…' : `Escrevendo: ${atual?.nome ?? '…'} (parte ${parteAtual} de ${total})`"></span>
                                     <span class="font-medium text-primaria" x-text="`${pct}%`"></span>
                                 </div>
                                 <div class="h-2 overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-[linear-gradient(90deg,#1ed7f5,#7b61ff)] transition-[width] duration-700 ease-out" :style="`width: ${Math.max(pct, 4)}%`"></div></div>

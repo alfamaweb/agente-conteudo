@@ -12,9 +12,9 @@ final class PreparoPerguntas
 {
     public const MINUTOS_SEM_RESPOSTA = 10;
 
-    public const SEGUNDOS_NA_FILA = 60;
+    public const SEGUNDOS_NA_FILA = 150;
 
-    public const AVISO_FILA = 'A preparação ainda não começou porque a fila do servidor não está rodando. Se continuar assim, fale com a equipe da Alfama Web.';
+    public const AVISO_FILA = 'A preparação ainda não começou porque a fila do servidor está parada. Ela começa sozinha assim que a fila voltar. Se demorar, fale com a equipe da Alfama Web.';
 
     private static function esperandoNaFila(Projeto $p): bool
     {

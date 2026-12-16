@@ -9,6 +9,7 @@ use App\Models\SecaoGerada;
 use App\Motor\Gerar\Executar;
 use App\Motor\IA\ClienteIA;
 use App\Motor\IA\ErroCotaEsgotada;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Geração em segundo plano (fila do Laravel), uma por projeto.
@@ -18,7 +19,7 @@ final class Geracao
 {
     private const SEM_BATIMENTO = 900;
 
-    private const FILA_PARADA = 45;
+    private const FILA_PARADA = 150;
 
     private static function salvo(Projeto $p): EstadoSalvo
     {
@@ -35,10 +36,21 @@ final class Geracao
         return $e->estado === 'gerando' && $e->batimento && $e->batimento->diffInSeconds(now()) < self::SEM_BATIMENTO;
     }
 
-    /** Na fila há mais tempo do que o normal: o processo da fila (queue:work) não está rodando. */
+    /** Na fila há mais tempo do que o normal: o processo da fila (queue:work) não está rodando. Com cron, o trabalho espera até um minuto. */
     private static function filaParada(EstadoSalvo $e): bool
     {
         return $e->estado === 'na_fila' && (! $e->batimento || $e->batimento->diffInSeconds(now()) > self::FILA_PARADA);
+    }
+
+    /** null quando a fila não é a do banco; senão diz se o trabalho deste projeto ainda está esperando (não pego por nenhum processo). */
+    private static function trabalhoEsperando(Projeto $p): ?bool
+    {
+        if (config('queue.default') !== 'database') {
+            return null;
+        }
+
+        return DB::table(config('queue.connections.database.table', 'jobs'))->whereNull('reserved_at')
+            ->where('payload', 'like', '%GerarTextos%')->where('payload', 'like', '%'.$p->slug.'%')->exists();
     }
 
     public static function iniciar(Projeto $p): string
@@ -116,9 +128,13 @@ final class Geracao
         if ($estado === 'gerando' && ! self::vivo($e)) {
             $estado = 'interrompida';
         }
+        $reiniciar = false;
         if (self::filaParada($e)) {
             $estado = 'fila_parada';
-            $mensagem = 'A escrita ainda não começou. O processo da fila precisa estar rodando no servidor (php artisan queue:work). Depois de ligar, clique em Continuar.';
+            $reiniciar = self::trabalhoEsperando($p) !== true;
+            $mensagem = $reiniciar
+                ? 'A escrita não começou. Clique em Gerar o conteúdo de novo; se continuar assim, fale com a equipe da Alfama Web.'
+                : 'A escrita ainda não começou porque a fila do servidor está parada. Ela começa sozinha assim que a fila voltar, não precisa clicar de novo. Se demorar, fale com a equipe da Alfama Web.';
         }
         $rodando = in_array($estado, ['gerando', 'na_fila'], true);
         $schema = $p->schema();
@@ -146,7 +162,7 @@ final class Geracao
             }
         }
 
-        return ['estado' => $estado, 'modelo' => $e->modelo, 'mensagem' => $mensagem, 'secoes' => $secoes];
+        return ['estado' => $estado, 'modelo' => $e->modelo, 'mensagem' => $mensagem, 'reiniciar' => $reiniciar, 'secoes' => $secoes];
     }
 
     /** Resultados da última geração, na ordem das seções. */

@@ -138,7 +138,7 @@ class AcessoEChaveTest extends TestCase
         $this->actingAs(User::factory()->create());
         PreparoPerguntas::iniciar($p);
         $this->getJson("/p/{$p->slug}/perguntas/estado")->assertJson(['estado' => 'preparando'])->assertJsonMissingPath('aviso');
-        $this->travel(2)->minutes();
+        $this->travel(3)->minutes();
         $this->getJson("/p/{$p->slug}/perguntas/estado")->assertJson(['estado' => 'preparando', 'aviso' => PreparoPerguntas::AVISO_FILA]);
     }
 }

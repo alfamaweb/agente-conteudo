@@ -177,12 +177,27 @@ class ServidorTest extends TestCase
     public function test_avisa_quando_a_fila_nao_esta_rodando(): void
     {
         $p = $this->iel();
-        \App\Models\Geracao::updateOrCreate(['projeto_id' => $p->id], ['estado' => 'na_fila', 'batimento' => now()->subMinutes(2)]);
+        \App\Models\Geracao::updateOrCreate(['projeto_id' => $p->id], ['estado' => 'na_fila', 'batimento' => now()->subMinutes(3)]);
         $e = Geracao::estado($p);
         $this->assertSame('fila_parada', $e['estado']);
-        $this->assertStringContainsString('queue:work', $e['mensagem']);
+        $this->assertStringContainsString('Gerar o conteúdo de novo', $e['mensagem']);
+        $this->assertTrue($e['reiniciar']);
         \App\Models\Geracao::updateOrCreate(['projeto_id' => $p->id], ['estado' => 'na_fila', 'batimento' => now()]);
         $this->assertSame('ja_rodando', Geracao::iniciar($p));
+    }
+
+    public function test_trabalho_esperando_na_fila_comeca_sozinho_sem_clicar_de_novo(): void
+    {
+        config(['queue.default' => 'database']);
+        $p = $this->iel();
+        Geracao::iniciar($p);
+        $this->travel(1)->minutes();
+        $this->assertSame('na_fila', Geracao::estado($p)['estado']);
+        $this->travel(2)->minutes();
+        $e = Geracao::estado($p);
+        $this->assertSame('fila_parada', $e['estado']);
+        $this->assertFalse($e['reiniciar']);
+        $this->assertStringContainsString('começa sozinha', $e['mensagem']);
     }
 
     public function test_fluxo_completo_com_demo(): void

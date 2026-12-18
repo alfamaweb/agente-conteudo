@@ -85,8 +85,26 @@ body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; }
 .encher { transform-origin: left; animation: encher 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 @layer base {
-  a, button, input, select, textarea, label { transition-property: color, background-color, border-color, box-shadow, opacity; transition-duration: 0.18s; transition-timing-function: ease; }
+  a, button, input, select, textarea, label { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 0.18s; transition-timing-function: ease; }
+  button:not(:disabled), a[href], select, summary, label:has(> input[type="file"]), label:has(input[type="checkbox"]), label:has(input[type="radio"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
 }
+
+@layer components {
+  .chip-ia { display: inline-flex; align-items: center; gap: 0.25rem; border: 1px solid transparent; border-radius: var(--radius-ctl); background: var(--color-roxo-suave); padding: 0.25rem 0.625rem; color: var(--color-roxo); }
+  .chip-ia:hover:not(:disabled) { background: #e7dcf9; border-color: rgb(111 66 193 / 0.35); box-shadow: 0 3px 8px rgb(111 66 193 / 0.18); transform: translateY(-1px); }
+  .chip-ia:hover:not(:disabled) img { transform: rotate(18deg) scale(1.12); }
+  .chip-ia:active:not(:disabled) { transform: none; box-shadow: none; }
+  .chip-ia:disabled { opacity: 0.5; }
+  .chip-ia[data-ativo] { opacity: 1; border-color: rgb(111 66 193 / 0.45); background: #e7dcf9; }
+  .chip-ia[data-ativo] img { animation: girar 1s linear infinite; }
+  .chip-ia img { transition: transform 0.2s ease; }
+  .botao-ia:hover:not(:disabled) { background: var(--color-primaria-suave); box-shadow: 0 2px 6px rgb(0 87 252 / 0.15); }
+  .botao-ia:hover:not(:disabled) img { transform: rotate(18deg) scale(1.12); }
+  .botao-ia img { transition: transform 0.2s ease; }
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

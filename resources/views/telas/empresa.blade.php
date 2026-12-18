@@ -325,7 +325,7 @@
                                     <div class="relative">
                                         <input id="palavra-{{ $pg['id'] }}" name="palavras[{{ $pg['id'] }}]" x-model="palavras[@js($pg['id'])]" maxlength="{{ \App\Motor\Gerar\Seo::MAX }}" placeholder="Ex.: arquiteto em aracaju" class="{{ \App\View\Ui::ENTRADA }} pr-12" :class="sugerindoPg === @js($pg['id']) && 'animate-pulse text-texto-apoio'">
                                         <button type="button" @click="sugerirUma(@js($pg['id']))" :disabled="sugerindo || sugerindoPg !== null"
-                                            class="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-ctl text-primaria hover:bg-primaria-suave disabled:opacity-50"
+                                            class="botao-ia absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-ctl text-primaria disabled:opacity-50"
                                             :title="palavras[@js($pg['id'])]?.trim() ? 'Gerar outra sugestão para esta página' : 'Sugerir para esta página'" aria-label="Gerar outra sugestão para {{ $pg['nome'] }}">
                                             <span :class="sugerindoPg === @js($pg['id']) && 'animate-spin'" class="flex"><x-icone nome="chip-sparkles" /></span>
                                         </button>

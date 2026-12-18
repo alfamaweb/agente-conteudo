@@ -28,6 +28,7 @@
         'proxima' => $proxima ? $link($proxima['id']) : null,
     ];
     $pedidos = ['mais_curto' => 'Mais curto', 'mais_simples' => 'Mais simples', 'outra_versao' => 'Outra versão'];
+    $dicasPedido = ['mais_curto' => 'O Gerador reescreve este campo com menos palavras', 'mais_simples' => 'O Gerador reescreve este campo com palavras mais simples', 'outra_versao' => 'O Gerador escreve uma versão diferente deste campo'];
     $kb = fn ($n) => $n > 1048576 ? number_format($n / 1048576, 1, ',', '').' MB' : max(1, (int) round($n / 1024)).' KB';
 @endphp
 <div data-editor class="flex flex-1 scroll-mt-4 items-start gap-5" x-data="editorTextos(@js($dados))" :data-rascunho="temRascunho() ? 1 : 0">
@@ -168,13 +169,13 @@
                             @if ($c['editado'])<span class="text-legenda font-medium text-roxo">Editado</span>@endif
                             @if ($c['situacao']['tipo'] === 'revisar')<span class="text-legenda font-medium text-erro">Revisar: {{ $c['situacao']['motivo'] }}</span>@endif
                             @if ($c['alertas'])<span class="text-legenda text-atencao">{{ implode(' · ', $c['alertas']) }}</span>@endif
-                            <button type="button" x-show="mudou(@js($ik))" x-cloak @click="salvar(@js($ik))" class="ml-auto rounded-ctl bg-primaria px-3 py-1 text-legenda font-medium uppercase text-white" x-text="salvando === @js($ik) ? 'Salvando…' : 'Salvar'"></button>
+                            <button type="button" x-show="mudou(@js($ik))" x-cloak @click="salvar(@js($ik))" class="ml-auto rounded-ctl bg-primaria px-3 py-1 text-legenda font-medium uppercase text-white hover:bg-primaria-escura hover:shadow-sm" x-text="salvando === @js($ik) ? 'Salvando…' : 'Salvar'"></button>
                         </div>
                         @php($ver = $versoes[$ik] ?? ['usadas' => 0, 'total' => $limiteVersoes, 'restantes' => $limiteVersoes])
                         <div class="flex flex-wrap items-center gap-1.5" data-tutorial="textos-ajustes">
                             @if (! $cliente || $ver['restantes'] > 0)
                                 @foreach ($pedidos as $id => $rot)
-                                    <button type="button" :disabled="pendente" @click="ajustar(@js($id), @js($ik))" class="flex items-center gap-1 rounded-ctl bg-roxo-suave px-2.5 py-1 text-legenda font-medium text-roxo disabled:opacity-50"><x-icone nome="chip-sparkles" :tamanho="12" /> {{ $rot }}</button>
+                                    <button type="button" :disabled="pendente" @click="ajustar(@js($id), @js($ik))" :data-ativo="pendente && ajustando === @js($ik) && pedidoAjuste === @js($id) ? '' : null" title="{{ $dicasPedido[$id] }}" class="chip-ia text-legenda font-medium"><x-icone nome="chip-sparkles" :tamanho="12" /> {{ $rot }}</button>
                                 @endforeach
                             @endif
                             <span x-show="pendente && ajustando === @js($ik)" x-cloak class="text-legenda text-primaria">O Gerador está reescrevendo…</span>

@@ -265,6 +265,7 @@ export function editorTextos(d) {
         mostrarNaLupa: true,
         pendente: false,
         ajustando: null,
+        pedidoAjuste: null,
         salvando: null,
         erro: null,
         erros: {},
@@ -364,6 +365,7 @@ export function editorTextos(d) {
         async ajustar(pedido, ikey) {
             this.foco = ikey;
             this.ajustando = ikey;
+            this.pedidoAjuste = pedido;
             this.erros[ikey] = null;
             this.pendente = true;
             const r = await window.enviar(`${this.rota}/ajustar`, { ikey, pedido });
